@@ -116,14 +116,24 @@ Three things are worth carrying into any reading of the HDAC candidates.
   (olaparib, temozolomide, pazopanib, SN-38) or are short-chain fatty acids and
   their analogues (butyrate, valproate, lovastatin at ~13 µM). They stay in the
   table, labelled, rather than being deleted.
-- **The only HDAC-matched drug with an NF-specific trial is lovastatin**, which
-  this pass classifies `no potent HDAC inhibition recorded` (best 4.9, i.e.
-  ~13 µM). No HDAC inhibitor in the matched set carries an NF-specific trial.
-  Five of the 106 carry a manifestation-level trial at all — entinostat and
-  romidepsin (class I-selective), vorinostat (pan), and lovastatin and
-  pazopanib, neither of which this pass can call an HDAC inhibitor. The
-  pan-versus-selective distinction is therefore being drawn on a set that is
-  untrialled in NF.
+- **The NF trial history reads as empty and is not** (corrected 2026-11-30).
+  No drug in this set carries an `n_nf_specific_trials` value except
+  lovastatin, which this pass classifies `no potent HDAC inhibition recorded`
+  (best 4.9, i.e. ~13 µM). But **NCT06693284** — "A Window of Opportunity
+  Trial of Mirdametinib Plus Vorinostat for NF1 Associated, H3K27
+  Trimethylation Deficient Malignant Peripheral Nerve Sheath Tumor",
+  University of Minnesota, early phase 1, recruiting — is in
+  `phase4-nf-trials.csv` with `nf_specific = True`, and pairs a pan-HDAC
+  inhibitor with a MEK inhibitor in exactly the PRC2-loss subset. It did not
+  reach vorinostat's drug row because the intervention arrives as the single
+  string `mirdametinib and vorinostat` and `phase4_clinicaltrials.py` never
+  splits an intervention name: all 18 conjunctive strings in the trial table
+  match no Phase 4 drug, and splitting would recover drugs from 11 of them.
+  The trial table also records `n_interventions = 1` for it. So the correct
+  statement is that the pan-versus-selective distinction is being drawn on a
+  set with **one** NF-specific trial, which is a combination trial, and the
+  pipeline cannot presently see it. Defect and remedy:
+  `phase-4/docs/phase4-combination-context.md` once that pass is run.
 
 ## Where it appears
 
