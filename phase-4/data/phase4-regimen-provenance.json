@@ -1,0 +1,27 @@
+{
+  "built": "2026-11-30",
+  "script": "phase-4/scripts/phase4_regimens.py",
+  "arm_fetch": {
+    "endpoint": "https://clinicaltrials.gov/api/v2/studies",
+    "fields": "NCTId,BriefTitle,ArmGroupLabel,ArmGroupType,ArmGroupInterventionName,InterventionName,InterventionType,InterventionOtherName,InterventionArmGroupLabel",
+    "queried_by": "filter.ids over the NCT ids already in phase4-nf-trials.csv",
+    "ids_requested": 456,
+    "studies_returned": 456,
+    "ids_missing": []
+  },
+  "join": {
+    "route_flag_rows": 39138,
+    "after_one_row_per_target_drug": 36978
+  },
+  "counts": {
+    "arm_rows": 757,
+    "arms_with_no_declared_arm_group": 58,
+    "single_agent_arms": 363,
+    "combination_arms": 172,
+    "distinct_combination_regimens": 111,
+    "combination_trials": 97,
+    "regimen_target_rows": 6713,
+    "targets_reached_by_a_regimen": 230,
+    "regimen_rows_from_a_placebo_labelled_arm": 63
+  }
+}
