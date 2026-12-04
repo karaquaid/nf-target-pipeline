@@ -79,7 +79,7 @@ Schwannomatosis is the starkest gap: it holds 6 literature targets across 2 mani
 
 ## What this means for Phase 4
 
-Phase 4 queries the union of the expression-derived and literature-derived candidates for the selected combinations. The delivery route filter applies as follows: topical delivery is acceptable only for ANNUBP / atypical neurofibroma, Cutaneous neurofibroma; every other selected manifestation requires a systemic route. Blood-brain-barrier penetration is additionally required for Optic pathway glioma.
+Phase 4 queries the union of the expression-derived and literature-derived candidates for the selected combinations. The delivery route filter applies as follows: topical delivery is acceptable only for Cutaneous neurofibroma; every other selected manifestation requires a systemic route. Blood-brain-barrier penetration is additionally required for Optic pathway glioma, Vestibular schwannoma.
 
 Because four producing strata carry tier C evidence only, Phase 6 should be expected to downweight a large share of what Phase 4 annotates. That is the intended consequence of the wide selection, not a defect in it.
 
