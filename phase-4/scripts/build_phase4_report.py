@@ -18,6 +18,14 @@ from pathlib import Path
 
 import pandas as pd
 
+try:
+    from phase4_targets import CNS_RELEVANT, TOPICAL_ELIGIBLE
+except ModuleNotFoundError:  # not run with this directory on sys.path
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from phase4_targets import CNS_RELEVANT, TOPICAL_ELIGIBLE
+
 # Facts about how the phase was run that no committed table records.
 PROCESS_HISTORY = {
     "run_date": "2026-11-04",
@@ -61,6 +69,15 @@ def read(path: Path) -> pd.DataFrame:
     return pd.read_csv(path) if path.exists() else pd.DataFrame()
 
 
+def prose_list(items: list[str]) -> str:
+    """Join names for prose: "A", "A and B", "A, B and C"."""
+    if not items:
+        return "No selected manifestation"
+    if len(items) == 1:
+        return items[0]
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
 def fmt(value) -> str:
     return f"{int(value):,}"
 
@@ -72,7 +89,7 @@ def build(root: Path) -> str:
     dossier = pd.read_csv(data / "phase4-target-dossier.csv")
     routes = pd.read_csv(data / "phase4-drug-route-flags.csv.gz")
     interactions = pd.read_csv(data / "phase4-drug-interactions.csv.gz")
-    tract = pd.read_csv(data / "phase4-opentargets-tractability.csv")
+    tract = pd.read_csv(data / "phase4-opentargets-tractability.csv.gz")
     admet = pd.read_csv(data / "phase4-admet.csv.gz")
     trials = read(data / "phase4-nf-trials.csv")
     trial_drugs = read(data / "phase4-trial-drugs.csv")
@@ -255,10 +272,17 @@ def build(root: Path) -> str:
         "phase-4/data/phase4-admet-provenance.json."
     )
     add("")
+    selected = set(targets["manifestation"].dropna().unique())
+    cns_here = sorted(selected & CNS_RELEVANT)
+    topical_here = sorted(selected & TOPICAL_ELIGIBLE)
     add(
-        "Optic pathway glioma is the only selected manifestation that triggers the CNS "
-        "requirement. Cutaneous neurofibroma and ANNUBP / atypical neurofibroma are the only "
-        "two where topical delivery is acceptable."
+        f"{prose_list(cns_here)} {'trigger' if len(cns_here) != 1 else 'triggers'} the CNS "
+        "requirement; a drug has to reach an intracranial compartment to treat them, "
+        f"whatever the lesion's own vasculature looks like. {prose_list(topical_here)} "
+        f"{'accept' if len(topical_here) != 1 else 'accepts'} topical delivery. ANNUBP / "
+        "atypical neurofibroma was in that second set until 2026-11-17 and is not any more: "
+        "it arises within deep or plexiform neurofibromas, on the progression path to "
+        "MPNST, so topical drug cannot reach it."
     )
     add("")
 
@@ -374,7 +398,7 @@ def build(root: Path) -> str:
     add("| phase4-identifiers.csv | symbol to UniProt and Ensembl, with unresolved symbols kept |")
     add("| phase4-symbol-corrections.csv | the two platform-annotation corruptions and the one non-gene label |")
     add("| phase4-drug-interactions.csv.gz | one row per target and drug, with the source of each claim |")
-    add("| phase4-opentargets-tractability.csv | tractability buckets per target and modality |")
+    add("| phase4-opentargets-tractability.csv.gz | tractability buckets per target and modality |")
     add("| phase4-chembl-drugs.csv.gz | drug records including max_phase and route booleans |")
     add("| phase4-chembl-mechanisms.csv.gz | mechanism of action per drug |")
     add("| phase4-nf-trials.csv, phase4-trial-drugs.csv | NF interventional trials and their drugs |")

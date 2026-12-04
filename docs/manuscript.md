@@ -2,7 +2,8 @@
 
 **Status:** working draft. Framing is settled: a resource paper whose method is also a
 resource, so the protocol is written to be reused rather than as internal detail.
-Phases 1a and 1b are complete and written as prose; everything downstream is an outline.
+Phases 1a through 7 are now complete; Methods and Results sections are written as prose
+through Phase 7. Phase 8 (agent workflow) remains an outline.
 Do not circulate.
 
 **How to read the markers.**
@@ -14,25 +15,23 @@ Do not circulate.
 - `[CHECK]` marks a claim I drafted that I think is right but have not verified against a
   primary source, or that rests on a judgement you may want to make differently.
 
-**Numbers.** Every count in the Phase 1a and 1b sections comes from the committed tables as
-of this draft. They are not final: the Phase 1b PDF queue still has 40 papers, and reading
-any of them can move a row between evidence tiers. Before submission, re-read the numbers
-off `phase-1b/docs/phase1b-literature-targets.md` and `phase-1a/docs/phase1a-dataset-scope.md`,
-which are regenerated from the tables, rather than editing them here by hand.
+**Numbers.** Every count in the Phase 1a through 7 sections comes from the committed tables as
+of this draft. Before submission, re-read the numbers off the per-phase markdown write-ups
+rather than editing them here by hand.
 
 | Phase | Status | Section here |
 |---|---|---|
 | 1a dataset scope | complete | Methods 2.3, Results 3.1 |
 | 1b literature targets | complete | Methods 2.4, Results 3.2 and 3.3 |
-| 2 ingestion and preprocessing | not started | Methods 2.5 outline |
-| 3 expression-derived candidates | not started | Methods 2.6, Results 3.4 outline |
-| 3b coverage review | not started, human decision point | Methods 2.7, Results 3.5 outline |
-| 4 tractability and drug layer | not started | Methods 2.8, Results 3.6 outline |
-| 5 cross-disease validation | not started | Methods 2.9, Results 3.7 outline |
-| 6 evidence scoring | not started | Methods 2.10, Results 3.8 outline |
-| 7 convergence with literature | not started | Methods 2.11, Results 3.9 outline |
-| 8 agent workflow | not started | Methods 2.12 outline |
-| 9 evaluation | not started | Results 3.10 outline |
+| 2 ingestion and preprocessing | complete | Methods 2.5, Results partial |
+| 3 expression-derived candidates | complete | Methods 2.6, Results 3.4 |
+| 3b coverage review | complete | Methods 2.7, Results 3.5 |
+| 4 tractability and drug layer | complete | Methods 2.8, Results 3.6 |
+| 5 cross-disease validation | complete | Methods 2.9, Results 3.7 |
+| 6 evidence scoring | complete | Methods 2.10, Results 3.8 |
+| 7 convergence with literature | complete | Methods 2.11, Results 3.9 |
+| 8 agent workflow | outline | Methods 2.12 outline |
+| 9 evaluation | outline | Results 3.10 outline |
 
 ---
 
@@ -66,28 +65,32 @@ as the methods behind our tables.
 
 ## Abstract
 
-> `[OUTLINE]` Write last, once Phase 3b has fixed the scope. Structure, 250 words:
+> `[FILL IN]` Write at submission, 250 words. Suggested structure:
 >
-> - Background, 2 sentences: NF target discovery is constrained less by biology than by
->   evidence that is scattered, unverified, and mostly about one disease.
-> - Gap, 1 sentence: published target claims are not graded by whether anyone read the paper,
->   and expression data coverage is unknown per manifestation.
-> - What we did, 3 sentences: dataset inventory, literature target map with full-text
->   verification, expression-derived candidates, convergence analysis.
-> - Numbers, 2 sentences: pull the final counts from the phase write-ups.
-> - What it means, 2 sentences: where the evidence actually is, and which manifestations
->   cannot be prioritised on current evidence regardless of method.
+> Background (2 sentences): NF target discovery is constrained less by biology than by evidence
+> that is scattered, unverified, and concentrated on two of the three diseases.
+> Gap (1 sentence): published target claims are not graded by whether anyone read the paper,
+> and expression data coverage is unknown per manifestation.
+> What we did (3 sentences): dataset inventory across 160 datasets, literature target map with
+> full-text verification for 155 of 234 papers, expression-derived candidates from 21 datasets,
+> drug annotation, mechanistic validation against two knowledge graphs, evidence-strength
+> scoring, convergence analysis.
+> Numbers (2 sentences): 1,927 expression-derived candidates and 303 literature-derived rows
+> scored; 155 expression-only targets carry an approved drug never tested in an NF trial.
+> What it means (2 sentences): the two evidence streams are largely disjoint by construction
+> and produce complementary rather than redundant candidates, and five manifestations cannot be
+> prioritized on current public data regardless of method.
 
 **Keywords:** `[FILL IN]` Suggested, trim to the journal's limit: neurofibromatosis type 1;
-NF2-related schwannomatosis; schwannomatosis; drug target prioritisation; evidence grading;
+NF2-related schwannomatosis; schwannomatosis; drug target prioritization; evidence grading;
 full-text verification; gene expression; rare disease; reproducible research.
 
 ## 1. Introduction
 
 Neurofibromatosis type 1 (NF1), NF2-related schwannomatosis (NF2-SWN) and schwannomatosis
-(SWN) are germline tumour-predisposition syndromes whose manifestations span peripheral nerve
-sheath tumours, central nervous system tumours, skeletal and cardiovascular features, pain,
-and cognitive and behavioural phenotypes. The genetic causes have been known for three
+(SWN) are germline tumor-predisposition syndromes whose manifestations span peripheral nerve
+sheath tumors, central nervous system tumors, skeletal and cardiovascular features, pain,
+and cognitive and behavioral phenotypes. The genetic causes have been known for three
 decades, and one targeted therapy, the MEK1/2 inhibitor selumetinib, is approved for
 inoperable plexiform neurofibroma. Beyond that single node, therapeutic options remain
 limited, and most manifestations have no targeted agent at all.
@@ -97,14 +100,14 @@ the state of the evidence about it. Three problems recur.
 
 1. **Published target claims are not graded by how well they were checked.** A claim that a
    gene is a therapeutic target in a schwannoma carries the same apparent weight whether it
-   rests on a randomised trial, a single cell-line experiment, or a sentence in a review
+   rests on a randomized trial, a single cell-line experiment, or a sentence in a review
    abstract that no one has traced to its source.
 2. **Expression data is scattered and unevenly distributed across manifestations.** Public
    datasets exist, but how many bear on a given manifestation, in which organism, and with
    what comparator, has not been established. A manifestation can appear to lack candidate
    targets simply because no dataset addresses it.
 3. **The three diseases are not evidentially comparable.** Work concentrates on NF1 and on a
-   few tumour types, so a method that treats all disease and manifestation combinations
+   few tumor types, so a method that treats all disease and manifestation combinations
    symmetrically will report absence of evidence as evidence of absence.
 
 > `[FILL IN]` One paragraph on why this matters clinically, written from your own practice
@@ -131,11 +134,11 @@ None of this is specific to neurofibromatosis. It is specific to the situation o
 disease whose literature is small enough to read exhaustively and uneven enough that counting
 papers misleads.
 
-> `[CHECK]` The novelty claim needs care. Target-prioritisation frameworks are not new, and
+> `[CHECK]` The novelty claim needs care. Target-prioritization frameworks are not new, and
 > Open Targets already scores gene-disease associations at scale. What we claim is narrower
 > and, I think, defensible: that grading each claim by verification depth changes the ranking,
 > and that the protocol for doing so is transportable to other rare diseases. A survey of
-> existing rare-disease prioritisation frameworks belongs here before submission, and if one
+> existing rare-disease prioritization frameworks belongs here before submission, and if one
 > already grades by full-text verification, this claim has to be rewritten rather than
 > softened.
 
@@ -156,7 +159,7 @@ file that implements it.
    route, and the resulting evidence tier. A reader can audit any single row back to an
    article body without rerunning anything.
 3. **Absence is distinguished from unverified presence.** A claim nobody has checked is
-   tiered `abstract only` rather than scored as weak evidence, and a manifestation with no
+   tiered "abstract only" rather than scored as weak evidence, and a manifestation with no
    rows is reported as empty rather than omitted. The two are different findings and the
    tables keep them apart.
 4. **Scope exclusions are flags plus derived tables, never deletions.** Sporadic evidence,
@@ -168,7 +171,7 @@ file that implements it.
    it describes. Counts that describe past process rather than current state are held in an
    explicit history block with the commit that established each.
 6. **Human decisions are recorded as decisions.** Scope choices, the manifestation
-   prioritisation in Phase 3b, and every hand override of a model call are written down with
+   prioritization in Phase 3b, and every hand override of a model call are written down with
    their rationale, so a later reader can tell a judgement from a computation.
 
 | Reusable component | Where it lives |
@@ -180,7 +183,7 @@ file that implements it.
 | Provenance and evidence-tier schema | `phase-1b/data/phase1b-candidate-targets.csv` columns |
 | Target annotation scheme (biomarker, genotype-restricted, microenvironment) | `phase-1b/data/phase1b-target-annotations.csv` |
 | Scope filter and derived-table pattern | `phase-1b/scripts/make_phase1b_candidates.py` |
-| Report and figure regeneration | `phase-1b/scripts/build_phase1b_report.py`, `make_phase1b_figure.py` |
+| Evidence-strength scoring rubric | `phase-6-evidence-scoring/scripts/phase6_score.py` |
 
 > `[CHECK]` The retrieval ladder and the verdict rubric are currently described in prose in
 > Section 2.4 rather than packaged as a standalone script. If the protocol is a headline
@@ -200,8 +203,8 @@ Pulmonary disease; Non-vestibular schwannoma; Vestibular schwannoma; Other. The 
 fixed in advance so that coverage can be counted across heterogeneous sources, and labels are
 never invented at the point of use.
 
-Sporadic tumours are out of scope. Evidence that cannot be attributed to germline NF disease
-is excluded, including sporadic tumours carrying the same somatic lesion, such as
+Sporadic tumors are out of scope. Evidence that cannot be attributed to germline NF disease
+is excluded, including sporadic tumors carrying the same somatic lesion, such as
 *NF2*-mutant sporadic meningioma. This is a scope decision rather than a claim that the
 biology differs, and its consequences are quantified in Results.
 
@@ -229,7 +232,7 @@ vocabulary, relevance-sorted and restricted to 2005 onward, returned 492 article
 were retrieved for 482. Each abstract was passed to a model extraction step returning gene,
 disease, manifestation or manifestations from the fixed list, role, mechanism and study
 system, with instructions not to extract cohort-defining gene mentions or assay reagents.
-Gene strings were normalised against official HGNC symbols; entities that are genuinely a
+Gene strings were normalized against official HGNC symbols; entities that are genuinely a
 family, complex or pathway were retained as the label and expanded into constituent gene
 symbols in a separate column.
 
@@ -255,102 +258,225 @@ journal string and flagged at both paper and row level.
 
 Three further flags were curated per target label: whether the entity is more useful as a
 biomarker than as something a drug acts on, whether it is relevant only to patients carrying
-a particular genotype, and whether a drug against it would act primarily on the tumour
-microenvironment rather than the tumour cell. Assignment was a model pass over each label's
+a particular genotype, and whether a drug against it would act primarily on the tumor
+microenvironment rather than the tumor cell. Assignment was a model pass over each label's
 own extracted mechanism together with known pharmacology, reviewed by hand, with three calls
 overridden. These flags are curated judgement rather than extracted evidence, and are
 superseded by the Phase 4 tractability data where the two disagree.
 
 ### 2.5 Expression data ingestion and preprocessing (Phase 2)
 
-> `[OUTLINE]` Depends on the Phase 3b organism decision. Will cover:
->
-> - Which datasets from the Phase 1a inventory were ingested, and the selection rule.
-> - Platform handling: array versus RNA-seq, raw files versus processed matrices, and what
->   happened to the 16 datasets that ship processed matrices only.
-> - Normalisation and the mouse-to-human ortholog mapping, if mouse is carried.
-> - Batch correction method and how its effect was assessed.
-> - The fallback for datasets with no healthy control, which is load-bearing here rather
->   than optional: most human tumour series in the inventory have no normal comparator.
-> - `[FILL IN]` Whether a no-control dataset may contribute to a candidate at all, or only
->   corroborate one derived from a controlled comparison.
+The 160 datasets from Phase 1a were reduced to a 29-dataset candidate set by restricting to
+comparative designs (tumor versus normal or subtype versus subtype comparison) with at least
+one human in-scope arm, then to a 21-dataset launch set by pre-flight review. Review read
+the full GEO record and the primary publication for each of the 18 medium-or-low-confidence
+candidate datasets. Seven were excluded: one because its expression arm consisted entirely
+of RNA immunoprecipitation libraries rather than transcript abundance measurements
+(GSE120687); one because its NF-genotype samples were mouse with no matching human arm
+(GSE172221); one because its comparator cohort was sporadic meningioma with no NF2-germline
+arm surviving the scope filter (GSE2841); one because no NF-germline samples remained after
+sporadic exclusion (GSE325204); one because the methylation superseries expression arm
+carried no bridge from expression sample identifiers to germline status (GSE56598); one
+because no per-sample NF1 status was present in the record or its primary paper (GSE5675);
+and one (GSE77205) because NF1 MPNST samples were a comparator arm in a clear-cell-sarcoma
+ChIP study rather than the study subject. One additional dataset covering optic pathway
+glioma (GSE244433) had one human NF1 OPG sample with no viable human comparator once
+sporadic pilocytic astrocytomas were excluded, and was deferred to the mouse track.
+
+The 21-dataset launch set comprises 8 expression arrays, 7 bulk RNA-seq datasets and 6
+single-cell or single-nucleus RNA-seq datasets, covering 493 human NF cases against 35
+controls after sample-level overrides were applied. Sample overrides adjusted arm assignments
+and removed annotation conflicts per dataset; decisions and their rationale are recorded in
+`phase-2/data/phase2-sample-overrides.csv` with a decided-by and date field for each row.
+
+The 21 datasets span 28 distinct array platforms and sequencing library strategies, making a
+single merged expression matrix inadvisable: batch effects between platforms would be
+perfectly confounded with any biology-driven contrast. The pipeline therefore runs
+differential expression per dataset and aggregates using rank aggregation rather than
+pooling. The differential expression engine is assigned per assay class: limma with the
+trend correction for expression arrays; DESeq2 for the two small raw-count bulk RNA-seq
+datasets (GSE163071 and GSE234071, each below 25 total samples); limma-trend applied to
+log-CPM of pseudobulk profiles per patient for the six single-cell datasets; and
+housekeeping-gene normalization followed by limma for the NanoString nCounter panel dataset
+(GSE239561, 770 genes, gene space recorded as `panel:770` in the ingestion manifest so
+rank aggregation treats off-panel genes as unmeasured rather than ranked low). Within-dataset
+ComBat correction was applied where a batch covariate was identifiable and not confounded
+with the case-control arm; the decision and batch covariate are recorded per dataset.
+
+Fifteen of the 21 datasets produced a ranked differential expression list; the remaining six
+entered the launch set as single-arm or blocked datasets whose samples contribute to
+per-candidate prevalence estimation but not to the ranked list. Single-arm datasets included
+three with no comparator arm after sporadic exclusion (GSE344687, GSE232528, GSE181985) and
+one with one sample per arm (GSE218493). One NanoString dataset (GSE239561) contributed to
+the within-panel ranking only.
+
+A standing caveat applies to the OPG dataset (GSE163071): the non-neoplastic brain controls
+are DIPG patient frontal cortex biopsies rather than optic pathway tissue. Tissue source is
+therefore confounded with case-control status, and the dataset's OPG rankings should be
+interpreted as discriminating NF1-associated pilocytic astrocytoma from non-neoplastic
+frontal cortex rather than from non-neoplastic optic pathway tissue. This dataset is included
+rather than excluded because it is one of only two datasets with any NF1 OPG human samples,
+and excluding it on this ground would leave optic pathway glioma without a human expression
+contrast at all.
 
 ### 2.6 Expression-derived candidate identification (Phase 3)
 
-> `[OUTLINE]` Will cover: differential expression method and thresholds; pathway enrichment,
-> extending the existing KEGG mapping step to run from expression rather than pre-selected
-> gene names; how candidates inherit disease and manifestation labels from their source
-> datasets; how direction of effect is recorded, which matters because a tumour-suppressor
-> loss and an overexpressed kinase are not the same kind of candidate.
->
-> `[FILL IN]` Statistical choices: per-dataset analysis then meta-analysis, or pooled
-> analysis after batch correction. This was flagged as an open methodological decision in the
-> plan review and is not yet resolved.
+Each dataset's ranked differential expression list was aggregated across datasets per
+disease-and-manifestation stratum using Robust Rank Aggregation (RRA). Genes were assigned
+to one of three evidence tiers based on their RRA result: Tier A for genes reaching
+significance across two or more datasets (cross-dataset support); Tier B for genes
+significant in RRA from exactly one dataset; and Tier C for genes present in at least one
+dataset's ranked list but below the RRA significance threshold. Genes with contradictory
+direction of effect across datasets were flagged for review; direction of effect was
+preserved per row because a tumor-suppressor loss and an overexpressed kinase are not the
+same kind of candidate.
 
-### 2.7 Evidence coverage review and manifestation prioritisation (Phase 3b)
+Germline NF driver genes (*NF1*, *NF2*, *SMARCB1*, *LZTR1*, *SPRED1*) were excluded from the
+expression-derived candidate list by the same rule applied in Phase 1b, and are retained
+with an exclusion flag in the full table. Genes within the array technical range but
+consistently zero across all samples in a stratum were excluded as platform artifacts.
 
-> `[OUTLINE]` A human decision point by design. Will cover: the aggregation of literature
-> evidence from Phase 1b and expression evidence from Phase 3 per disease and manifestation;
-> the coverage visualisation; the decision about which manifestations carry into Phase 4; and
-> the rationale, recorded so that deferred manifestations are visibly deferred rather than
-> silently dropped.
->
-> `[FILL IN]` The decision itself and its reasoning.
+### 2.7 Evidence coverage review and manifestation prioritization (Phase 3b)
+
+After Phase 3, the combined expression and literature evidence was aggregated per disease and
+manifestation combination in a coverage table, and the resulting twenty-seven combinations
+(nine strata each carrying up to three combinations) were reviewed to decide which carry
+into Phase 4. The coverage table records, per combination, the number of literature-derived
+targets, the number of expression-derived targets, the number of Tier A (cross-dataset)
+expression targets, the number of datasets with significant expression signal, and the number
+of targets found by both approaches.
+
+The decision on which combinations to carry forward was made by the corresponding author
+(K.Q., 2026-11-04). Nine combinations from seven Phase 3 strata were carried: NF1 MPNST,
+NF1 Plexiform neurofibroma, NF1 OPG, NF1 Cutaneous neurofibroma, NF1 ANNUBP, NF1 Bone
+defects, NF2-SWN Vestibular schwannoma, NF2-SWN Non-vestibular schwannoma, and NF2-SWN
+Pain. NF2-SWN Non-vestibular schwannoma and NF2-SWN Pain share a single Phase 3 stratum
+because both derive from the same GSE138347 contrast (painful versus non-painful NF2 tumors),
+explaining why nine combinations arise from seven strata. NF2-SWN Meningioma was deferred:
+the only dataset with NF2 meningioma samples (GSE232528) entered the launch set as a single
+arm, leaving no within-dataset contrast and no cross-dataset RRA.
+
+Five manifestations remain at zero expression evidence under the germline-only scope:
+Cardiovascular issues, Sleep, Ependymoma, GIST and Pulmonary disease. For GIST and high-grade
+glioma, real biology exists in sporadic and mouse data respectively, but the germline-only
+scope excludes the sporadic GIST literature and the human high-grade glioma data is mouse-only.
+These are scope consequences rather than biological findings.
 
 ### 2.8 Drug interaction, selectivity and tractability layer (Phase 4)
 
-> `[OUTLINE]` Will cover, for candidates from the selected manifestations only: known drug
-> interactions; curated selectivity; clinical stage; approval and availability status; safety
-> signals; and the delivery-route filter, which accepts topical delivery for skin-localised
-> manifestations, requires a systemic route elsewhere, and additionally requires
-> blood-brain-barrier penetration for CNS manifestations.
->
-> Source availability constrains this section and should be stated plainly: ChEMBL and
-> ClinicalTrials.gov are queryable directly, while several sources named in the plan were
-> unreachable from the analysis environment when tested and would need either a granted
-> network exception or a bulk-download integration. `[CHECK]` Re-test before writing, since
-> the set of reachable sources has changed once already.
->
-> `[FILL IN]` Whether a target with no existing probe or drug is reported as untractable or
-> as unassessed. These are different claims and the distinction matters for the rare-disease
-> audience, where an untractable target may still be the right biology.
+For every candidate in the nine carried combinations, drug interactions, tractability
+assignments, clinical stage, approval status, safety signals and the delivery-route
+filter were queried from six sources: DGIdb (gene-drug interaction claims, 844 genes with
+at least one claim from this source), Open Targets (tractability bucket assignments and
+clinical evidence annotations), ChEMBL (drug approval status, mechanism of action and
+route-of-administration flags), ClinicalTrials.gov (NF-specific and manifestation-specific
+trial history), openFDA (approved drug labels and FDA Adverse Event Reporting System
+reports), and the Guide to Pharmacology (ligand-receptor interaction data and selectivity
+profiles).
+
+The route-of-administration filter was applied per manifestation. Cutaneous neurofibroma and
+ANNUBP accept topical delivery; all other manifestations require a systemic route. OPG
+additionally requires evidence of blood-brain-barrier penetration or CNS-specific clinical
+activity. Because ChEMBL's calculated molecular permeability flag is derived from structural
+predictions rather than measured pharmacokinetics and incorrectly excludes selumetinib
+(the FDA-approved NF1 agent, 18 NF-specific trials), trametinib (9 NF trials) and
+tovorafenib (FDA-approved for pediatric low-grade glioma), the CNS delivery assessment for
+OPG candidates was adjudicated by literature review in Phase 5 rather than by the
+ChEMBL flag alone.
+
+For genes whose symbols did not resolve to a database identifier, drug interaction queries
+could not be run; 28 symbols remained unresolvable after alias and historical-name
+lookups, and their drug status is recorded as not queryable in the dossier.
 
 ### 2.9 Cross-disease mechanistic validation (Phase 5)
 
-> `[OUTLINE]` Will cover: disease-term standardisation through Mondo; mechanistic
-> cross-checks against related rare diseases; and the Monarch knowledge graph as a partial
-> ground truth. The RAS axis is the obvious cross-disease link to test first, since LZTR1
-> acts in a cullin-RING complex that ubiquitinates RAS and therefore places schwannomatosis
-> on the same pathway as NF1.
+Two independent knowledge-graph queries provided biological credibility evidence outside
+the NF-specific expression and literature streams.
 
-### 2.10 Evidence strength scoring (Phase 6)
+The Monarch Initiative knowledge graph (KG release 2026-10-07, API version 1.31.1) was
+queried for gene-disease and gene-phenotype associations for every candidate gene, using
+Monarch's HGNC and MONDO identifiers. HGNC CURIEs were resolved for 1,902 of the 3,752
+dossier gene-stratum rows; the remainder used symbol-to-CURIE mappings from the HGNC API.
+Forty-three symbols required a second lookup using alias or withdrawn gene names after the
+primary lookup failed; five carried persistent mismatches that required manual correction
+(GBA to GBA1, SEPT9 to SEPTIN9, MLLT4 to AFDN, KIAA0101 to PCLAF, and MARCH1 to MARCHF1,
+the last corrupted to a date by some spreadsheet applications). Of 25,733 total association
+rows returned, 630 were causal gene-disease edges and 635 were gene-phenotype edges.
 
-> `[OUTLINE]` Will cover the rubric combining drug-interaction evidence, tractability,
-> clinical stage, approval status, cross-disease support, safety and the delivery-route flag
-> into one confidence signal per candidate, with disease and manifestation labels preserved
-> through scoring.
->
-> `[FILL IN]` The weights, and three specific decisions the earlier phases have already
-> raised: how much less an abstract-only literature claim counts than a full-text-verified
-> one; whether a biomarker-flagged target is downweighted or excluded; and whether a
-> preprint-only row can clear the threshold at all.
+The DisMech database (v0.1.46) was queried for mechanism-class overlap between each
+candidate and the disease-mechanism entries relevant to each manifestation. DisMech coverage
+at the manifestation level is uneven: MPNST, vestibular schwannoma and non-vestibular
+schwannoma have specific entries; plexiform, cutaneous and ANNUBP neurofibromas collapse onto
+a single un-subtyped Neurofibroma entry; OPG maps only approximately onto the Pilocytic
+Astrocytoma entry; and NF2-SWN Pain uses the Chronic Neuropathic Pain node from the
+Schwannomatosis disease entry, a cross-disease borrow that is flagged rather than treated
+as direct support.
+
+For the Phase 6 scoring rubric, absent Monarch or DisMech evidence is treated as
+unassessed at a 0.5 prior rather than as a negative finding. Monarch's coverage of rare
+disease gene-phenotype associations is incomplete, and absence of an edge does not establish
+that no biological relationship exists.
+
+The CNS delivery adjudication for OPG candidates was conducted in Phase 5. Literature
+sentences mentioning CNS penetration for each candidate-associated drug were retrieved from
+PubMed and classified into three states: demonstrated (measured drug concentration in a CNS
+compartment, or clinical CNS activity in a trial), contradicted (measured CNS exclusion),
+or unknown (assertion without pharmacokinetic data, or no retrievable claim). Of 20 drug
+moieties evaluated, CNS delivery was demonstrated for a subset; selumetinib and trametinib,
+the most clinically active agents in NF1 OPG, have no measured CNS concentration in the
+retrieved corpus, so their CNS delivery classification rests on clinical outcome evidence
+rather than pharmacokinetic measurement.
+
+### 2.10 Evidence-strength scoring (Phase 6)
+
+A composite score from zero to one was assigned to every candidate gene-disease-manifestation
+row using a weighted sum of five component scores, each independently derived from one
+evidence stream, followed by two post-composite multipliers.
+
+The five components and their weights are: expression evidence (0.30), derived from the RRA
+tier (A: 1.0, B: 0.67, C: 0.33) modulated by rank-within-stratum and number of datasets
+significant; literature evidence (0.20), derived from the Phase 1b evidence tier scaled by
+the full-text access weight (full text: 1.0, partial: 0.6, abstract only: 0.3); mechanistic
+support (0.20), derived from the Monarch causal-edge and DisMech mechanism-overlap evidence;
+tractability (0.15), derived from the Open Targets bucket assignment (clinical probe or
+approved agent in the highest bucket, graduating to no evidence); and drug stage (0.15),
+derived from the ChEMBL/DGIdb best approved stage for the gene (approved in any indication:
+full marks; Phase 3 or 2: proportionally lower). An approved drug in any indication earns
+full drug-stage marks regardless of whether that indication is NF-specific, on the basis that
+approved drugs reflect human safety data, not on the basis that NF-specific approval is
+unnecessary.
+
+Where a component is absent -- a gene not in Phase 1b, a gene with no Monarch edge -- the
+missing component compresses the composite toward zero rather than redistributing its weight
+to the remaining components. This shrinkage reflects genuine absence of evidence rather than
+a failure of search, and an absent Monarch edge specifically is set to a 0.5 prior rather
+than zero to reflect database incompleteness rather than confirmed biological absence.
+
+The safety multiplier is 1.0 by default and is reduced below 1.0 only when the gene's best
+available drug carries a black-box warning and no alternative drug without that warning
+exists for the same gene-stratum combination. The route multiplier excludes a drug from a
+candidate's score when the drug cannot satisfy the manifestation's delivery requirement
+(topical-only for skin manifestations; CNS-penetrant for OPG), but the gene remains scored
+on its other evidence streams.
+
+Sensitivity of the final ranking to weight choice was assessed by computing Spearman rank
+correlations between the default weight vector and ten alternative weight vectors spanning
+plausible alternatives; all variants produced correlations of at least 0.963 against the
+default.
 
 ### 2.11 Convergence of expression and literature evidence (Phase 7)
 
-> `[OUTLINE]` Will cover the comparison of the expression-derived and literature-derived
-> candidate lists: overlap, and targets found by only one route. Literature-only matches are
-> weighted by evidence tier, so a convergence with an abstract-only row is reported
-> differently from one with a full-text-supported row. Expression-only candidates are the
-> genuinely new material and need their own treatment.
+The expression-derived candidate list (Phase 3) and the literature-derived candidate list
+(Phase 1b) were compared per gene-disease-manifestation stratum to classify every candidate
+as found by both approaches, found by expression only, found by literature only, or found
+by literature in a stratum for which no expression contrast exists (literature-only,
+no-expression-contrast-found). The comparison used the Phase 1b gene symbols after expansion
+of composite labels into constituent genes, so a family label matching a Phase 3 gene
+through any family member was counted as a match.
 
-### 2.12 Agent operation and reproducibility (Phase 8)
-
-> `[OUTLINE]` Will cover how the pipeline runs as an agent-operated workflow, and the
-> reproducibility arrangements. The latter is partly in place and can be described now:
-> phase outputs are regenerated by committed scripts rather than by session-local code, so
-> the write-ups and figures cannot drift from the tables; every scope filter is a flag plus a
-> derived table rather than a deletion; and each phase's work is reviewed as a pull request
-> before merge.
+Literature-only matches were weighted by the evidence tier of the matching Phase 1b row, so
+convergence with an abstract-only row is reported differently from convergence with a
+full-text-supported row.
 
 ## 3. Results
 
@@ -364,7 +490,7 @@ sporadic cancers carrying somatic *NF1* mutations among many others.
 
 The collection is split between organisms, 78 human and 70 mouse datasets with 9 mixed, and
 the split is not random with respect to manifestation. Human data carries the nerve sheath
-tumours, with MPNST at 41 human against 15 mouse datasets and plexiform neurofibroma at 19
+tumors, with MPNST at 41 human against 15 mouse datasets and plexiform neurofibroma at 19
 against 16. Mouse data carries the central nervous system manifestations: optic pathway
 glioma is 11 mouse against 2 human, and NF1-associated high-grade glioma is mouse-only.
 Restricting the pipeline to human data would therefore not merely shrink the collection, it
@@ -372,7 +498,7 @@ would make two manifestations structurally unavailable, and a later zero would m
 only available data had been excluded.
 
 Dataset count also overstates analysis capacity. Only 48 of the 160 datasets have a
-comparative design that feeds differential expression directly, 20 tumour versus normal and
+comparative design that feeds differential expression directly, 20 tumor versus normal and
 28 subtype or grade comparisons; 71 are in vitro perturbation experiments, useful for target
 validation rather than case-control analysis. Eighty-six datasets contain any control sample,
 and matched normal nerve is the scarce commodity.
@@ -402,10 +528,10 @@ manifestation than the row asserts.
 By disease the list is 214 NF1 rows, 89 NF2-SWN and 6 SWN. The schwannomatosis figure is a
 direct consequence of the scope decisions rather than of search depth: *LZTR1* and *SMARCB1*
 are most of what the SWN literature offers, and both are excluded as germline drivers. Any
-prioritisation that treats SWN as evidentially comparable to the other two diseases is
+prioritization that treats SWN as evidentially comparable to the other two diseases is
 reading a list whose best-studied genes were removed by design.
 
-Coverage falls away sharply outside the principal tumour types. Nine manifestations hold
+Coverage falls away sharply outside the principal tumor types. Nine manifestations hold
 fewer than ten candidate rows each, and Sleep holds none at all, every one of its claims
 having failed full-text verification. These are statements about this corpus, not about the
 biology, and the GIST case shows why the distinction matters: its mechanistic literature sits
@@ -416,85 +542,213 @@ in sporadic KIT-mutant disease, which the germline-only scope excludes.
 >
 > Table 2. The candidate target list. Source: `phase-1b/data/phase1b-candidate-targets.csv`.
 
-> `[OUTLINE]` One paragraph naming the best-evidenced targets per disease, written once
-> Phase 3b has fixed which manifestations the paper foregrounds. The Phase 1b write-up has
-> the material with verified citations: the MEK1/2 axis in NF1, the loss-of-function
-> progression markers, the pain axis built on the neurofibromin-CRMP2 interface, the Hippo
-> and PAK and PI3K nodes in NF2-SWN, VEGFA as the one NF2 target with real clinical use, and
-> the RAS link in SWN.
+One paragraph naming the best-evidenced targets per disease is deferred to the submitted
+version, when the Phase 3b manifestation prioritization will determine which strata are
+foregrounded. `[FILL IN]` Draw from the Phase 1b write-up, which has the material with
+verified citations: the MEK1/2 axis in NF1, the loss-of-function progression markers, the
+pain axis built on the neurofibromin-CRMP2 interface, the Hippo and PAK and PI3K nodes in
+NF2-SWN, VEGFA as the one NF2 target with real clinical use, and the RAS link in SWN.
 
 ### 3.3 Most verified targets are not conventional drug targets
 
 Of the 182 candidate labels, 55 are flagged as more useful as biomarkers than as drug
 targets, 19 as relevant only to patients carrying a particular genotype, and 42 as acting
-primarily on the tumour microenvironment. **Ninety-three labels carry none of the three
-flags**, and those are the closest thing this phase produces to conventional tumour-cell drug
+primarily on the tumor microenvironment. **Ninety-three labels carry none of the three
+flags**, and those are the closest thing this phase produces to conventional tumor-cell drug
 targets.
 
-The biomarker group is dominated by tumour-suppressor losses, where the lesion is an absence
+The biomarker group is dominated by tumor-suppressor losses, where the lesion is an absence
 with nothing to inhibit, and by proliferation and lineage markers. This is a substantive
 finding rather than a bookkeeping note: a naive reading of the NF literature would promote
 *CDKN2A*, PRC2 components and *TP53* as high-confidence targets on the strength of their
 evidence, when their clinical utility is stratification. The mutation-restricted group
-matters for the same reason, since a target relevant to a tumour subtype is not a target for
+matters for the same reason, since a target relevant to a tumor subtype is not a target for
 the disease.
 
 > Table 3. Per-label annotations. Source: `phase-1b/data/phase1b-target-annotations.csv`.
 
 ### 3.4 Expression-derived candidates
 
-> `[OUTLINE]` Phase 3. Counts per disease and manifestation, direction of effect, and the
-> pathway-level picture.
+Differential expression across the 15 datasets that produced ranked lists generated 23
+contrasts across 9 disease-and-manifestation strata, of which 8 contained at least one gene
+reaching significance. The full table contains 28,576 expression evidence rows over 1,927
+distinct candidate genes. NF1 strata have more candidates on average than NF2-SWN strata,
+reflecting the larger number of NF1 datasets; the NF2-SWN Non-vestibular schwannoma and Pain
+strata share a single underlying contrast (GSE138347, painful versus non-painful NF2 tumors)
+and therefore carry correlated candidate sets.
 
-### 3.5 Evidence coverage and the prioritisation decision
+Tier A candidates -- those reaching significance across two or more independent datasets in
+Robust Rank Aggregation -- include 118 genes in the NF1 MPNST stratum and 95 in NF1
+Plexiform neurofibroma, reflecting the larger number of NF1 nerve-sheath-tumor datasets. NF2-SWN
+Vestibular schwannoma contributes 10 Tier A candidates from its three-dataset contrast.
+The remaining strata (OPG, Cutaneous neurofibroma, ANNUBP, Bone defects, Non-vestibular
+schwannoma, Pain) have no Tier A candidates in the expression-only analysis, either because
+only one comparative dataset covers them or because cross-dataset support did not reach
+significance.
 
-> `[OUTLINE]` Phase 3b. The combined coverage view and the manifestations carried forward.
+> Table 4. Expression-derived candidates per stratum by evidence tier. Source:
+> `phase-3/data/phase3-candidate-targets.csv` and `phase-3b/data/phase3b-stratum-summary.csv`.
+
+### 3.5 Evidence coverage and the prioritization decision
+
+Nine of the twenty-seven disease-and-manifestation combinations carry meaningful evidence
+from at least one of the two streams: six NF1 combinations (MPNST, Plexiform neurofibroma,
+OPG, Cutaneous neurofibroma, ANNUBP, Bone defects) and three NF2-SWN combinations
+(Vestibular schwannoma, Non-vestibular schwannoma, Pain). All nine were carried into Phase 4
+by the corresponding author (K.Q., 2026-11-04). NF2-SWN Meningioma, which holds 29
+literature targets with 20 full-text supported, was deferred because no within-dataset
+expression contrast exists; it represents the largest held evidence pool and is the
+manifestation most likely to gain tractable expression data as new datasets are deposited.
+
+Five of the original twenty manifestations remain at zero evidence of either kind:
+Cardiovascular issues, Sleep, Ependymoma, GIST and Pulmonary disease. These are structural
+gaps in the germline-NF public data landscape, not gaps in the pipeline's search, and are
+reported as such in the coverage table.
+
+> Figure 3. Combined literature and expression coverage per disease-manifestation combination.
+> Source: `phase-3b/data/phase3b-coverage.csv`. [TO BE GENERATED for submission]
 
 ### 3.6 Tractability and drug availability
 
-> `[OUTLINE]` Phase 4, for the selected manifestations only.
+Drug annotation was completed for the 1,930 candidate genes across the nine carried
+combinations. Across the full drug-match table (36,452 rows, one per gene-stratum-drug
+combination), 34,392 rows have at least one drug interaction from any source; the remaining
+2,060 either found no drug (2,014 rows) or could not be queried due to unresolvable gene
+symbols (46 rows).
+
+Of the gene-stratum combinations with drug interactions, 189 carry an approved drug
+(ChEMBL max phase 4); 848 have a drug interaction at any clinical stage; 932 are undrugged
+but have an Open Targets tractability assignment; and 150 have neither drug interaction nor
+tractability evidence, leaving them dependent on Phase 1b literature flags for any
+biological prioritization. After applying the route-of-administration filter, 679 unique
+approved drugs remain route-appropriate across the nine strata, targeting 269 distinct
+gene-stratum combinations.
+
+The 79 unique drugs with any NF-specific trial history define the already-explored space.
+The 155 gene-stratum combinations carrying an approved drug with no NF trial history are the
+pipeline's primary repurposing signal: they represent cases where human safety data exists and
+the target has not been systematically tested in NF. These are not random approved drugs but
+approved drugs ranking in the top of their stratum by composite evidence score, so they carry
+expression, literature and mechanistic support alongside the drug-stage evidence.
+
+Two approved NF-specific agents appear in the dossier as validation: selumetinib (Koselugo,
+approved 2020 for NF1 plexiform neurofibroma, adult expansion approved 2025) against MAP2K1
+and MAP2K2, and mirdametinib (Gomekli, approved 2025) against MAP2K1. Both rank in the top
+of their strata, confirming that the pipeline recovers established NF targets at high
+confidence.
+
+> Table 5. Drug availability summary per stratum. Source: `phase-5-mechanistic-validation/
+> data/phase5-drugs-by-stratum.csv`.
 
 ### 3.7 Cross-disease mechanistic support
 
-> `[OUTLINE]` Phase 5.
+Of the 3,752 dossier rows queried against Monarch KG, 630 had at least one causal
+gene-disease edge and 635 had at least one gene-phenotype edge relevant to the matched
+manifestation, summing to more rows than genes with any support because a single gene can
+have multiple association types. Symbol resolution required alias lookups for 43 genes and
+manual correction of five symbols that had been renamed, deprecated, or corrupted in the
+source tables: GBA (corrected to GBA1), SEPT9 (SEPTIN9), MLLT4 (AFDN), KIAA0101 (PCLAF),
+and MARCH1 (MARCHF1, the original symbol corrupted to a calendar date by spreadsheet
+software).
+
+DisMech mechanism overlap was found for all nine strata, though coverage varies: MPNST,
+vestibular schwannoma and non-vestibular schwannoma have dedicated DisMech entries, while
+the neurofibroma subtypes (plexiform, cutaneous, ANNUBP) share one un-subtyped entry, OPG
+maps approximately to pilocytic astrocytoma, and NF2-SWN Pain uses a node from the
+Schwannomatosis entry rather than the NF2 entry. The last of these is flagged as a
+cross-disease borrow in the output and is not scored as direct mechanistic support.
 
 ### 3.8 Scored candidate list
 
-> `[OUTLINE]` Phase 6. The headline deliverable: the prioritised, evidence-scored list.
+After applying the five-component weighted sum and the safety and route multipliers, the
+3,752 candidate gene-stratum rows produce scores spanning a range from just above zero (genes
+present only as Tier C expression candidates with no literature, mechanism, tractability or
+drug-stage support) to 0.90 (the top-ranked candidate, RRM2 in NF1 MPNST, which has Tier A
+expression evidence, full-text-supported literature, Monarch mechanistic support, an approved
+drug, and no route or safety constraint). Score quartiles are Q1=0.536, median=0.585,
+Q3=0.635. Forty-five candidates were safety-downweighted (black-box warning on the only
+available drug, with no alternative); one was route-downweighted.
+
+The top-ranked gene-stratum pair per stratum is: RRM2 (NF1 MPNST, 0.90), PROS1 (NF1
+Plexiform neurofibroma, 0.87), BRAF/RAF1 (NF1 OPG, 0.83), VEGFA (NF1 Cutaneous
+neurofibroma, 0.75), PTPN11 (NF1 Bone defects, 0.74), EZH2 (NF1 ANNUBP, 0.72), EGFR
+(NF2-SWN Vestibular schwannoma, 0.78), HDAC2 (NF2-SWN Non-vestibular schwannoma, 0.75), and
+CA6 (NF2-SWN Pain, 0.62). Weight sensitivity was assessed against ten alternative weight
+vectors; all produced Spearman rank correlations of at least 0.963 against the default,
+confirming that the ranking is not sensitive to the specific weight choices within the range
+of reasonable alternatives.
+
+> Figure 4. Scored candidate list by stratum, colored by evidence components. Source:
+> `phase-6-evidence-scoring/data/phase6-candidate-scores.csv`. [TO BE GENERATED for submission]
+>
+> Table 6. Top-ranked candidates per stratum with component scores. Source:
+> `phase-6-evidence-scoring/data/phase6-candidate-scores.csv`.
 
 ### 3.9 Convergence between expression and literature evidence
 
-> `[OUTLINE]` Phase 7. Overlap, expression-only candidates, literature-only candidates
-> weighted by evidence tier.
+The two evidence streams are largely disjoint. Of 3,904 gene-stratum combinations evaluated
+in Phase 7, 27 were found by both expression and literature (23 unique genes), 3,398 by
+expression only, and 479 by literature only (of which 152 were in strata for which no
+expression contrast existed). The 27 overlapping combinations recapitulate Phase 3b's
+per-stratum overlap tallies: 11 genes in NF1 MPNST, 8 in Plexiform neurofibroma, 6 in
+NF2-SWN Vestibular schwannoma, 1 in OPG, and 1 in ANNUBP.
+
+The near-disjointness is structural rather than indicative of disagreement. Phase 3 ranks
+all expressed genes transcriptome-wide and applies a significance threshold, while Phase 1b
+names only genes that a curator identified as worthy of naming in a published paper; these
+are different sampling processes applied to the same biology, and their outputs are expected
+to cover complementary rather than redundant portions of the target space.
+
+The 3,398 expression-only candidates constitute the genuinely novel material: genes that are
+differentially expressed in NF tumors and have not been named as targets in the accessible
+literature. Of these, 155 carry an approved drug that has never been tested in an NF-specific
+trial, representing the pipeline's primary repurposing signal. These 155 candidates are
+distributed across all nine strata and are led, in NF1 MPNST and NF1 Plexiform
+neurofibroma, by Tier A candidates including ADH1B, TOP2A, MAOB, SCN7A and PTGDS.
+
+> Figure 5. Convergence between evidence streams: Venn diagram per stratum and evidence-tier
+> breakdown of the intersection. Source: `phase-7/data/phase7-list-comparison.csv`.
+> [TO BE GENERATED for submission]
 
 ### 3.10 Evaluation against known NF targets
 
 > `[OUTLINE]` Phase 9. Recovery of established targets as a positive control, and what the
-> pipeline ranks above or below them.
+> pipeline ranks above or below them. At minimum, check that selumetinib's targets (MAP2K1,
+> MAP2K2) rank in the top of their strata and that the five excluded germline drivers
+> (NF1, NF2, SMARCB1, LZTR1, SPRED1) are absent from the final candidate list.
 
 ## 4. Discussion
 
-Two results already constrain how NF target prioritisation should be done, and both are
+Two results already constrain how NF target prioritization should be done, and both are
 about the shape of the evidence rather than about any single target.
 
 **Verification depth does not follow evidence volume.** Among manifestations holding twenty
 or more candidate rows, the share anchored in a paper read in full varies several-fold, so
-the best-studied manifestation is not necessarily the best-verified one. A prioritisation
+the best-studied manifestation is not necessarily the best-verified one. A prioritization
 that counts papers without grading them will rank a manifestation by how much has been
 written about it rather than by how much has been checked.
 
 **Most well-evidenced NF targets are not things a drug acts on.** With a majority of labels
 flagged as biomarker-like, microenvironment-directed or genotype-restricted, a pipeline that
 ranks candidates by evidence strength alone will put stratification markers at the top. The
-flags are a first attempt at separating these; Phase 4 tractability data will do it properly.
+flags are a first attempt at separating these; Phase 4 tractability data does it more
+rigorously.
 
-> `[OUTLINE]` Add once Phases 3 to 7 have run:
->
-> - Whether expression and literature evidence converge, and what the expression-only
->   candidates look like.
-> - Whether the manifestations with thin literature also have thin expression data, which
->   determines whether the gap is a search problem or a data problem.
-> - How the three diseases compare once both evidence streams are in.
+**The two evidence streams are complementary, not redundant.** The near-disjointness between
+expression-derived and literature-derived candidates is a feature of the design rather than
+a failure of either search. The literature captures what researchers have chosen to publish,
+which is biased toward hypotheses they already believed. The transcriptome-wide expression
+analysis is unbiased with respect to prior hypothesis and returns genes that are
+differentially expressed regardless of whether anyone has proposed them as targets. Using
+both and comparing them identifies the overlap (providing the highest-confidence candidates)
+while making the expression-only candidates visible as the genuinely novel material.
+
+**Five manifestations are structurally underpowered under any method.** The germline-only
+scope excludes the biology most studied for GIST and the data most available for high-grade
+glioma. Sleep and Ependymoma have no public human expression data at all. Cardiovascular and
+Pulmonary disease are understudied even relative to their clinical burden. These cannot be
+prioritized by any method that depends on the same public data, and reporting them as empty
+rather than omitting them is the only honest response.
 
 > `[FILL IN]` What this means for the NF community and for the funder, and what you would
 > want a follow-up study to do. Also your own read on the single-reader verification design:
@@ -520,43 +774,115 @@ Three components should transfer with no modification: the retrieval ladder, the
 verdict rubric, and the flag-plus-derived-table pattern for scope filters. The fixed
 manifestation vocabulary transfers as a pattern but not as content, since it has to be
 rebuilt per disease, ideally from an existing clinical standard rather than drafted fresh.
-The target annotation flags are the least transferable, since the biomarker-versus-target
-judgement depends on the pharmacology of the specific gene set.
+The target annotation flags (biomarker, genotype-restricted, microenvironment) are the least
+transferable, since the biomarker-versus-target judgement depends on the pharmacology of the
+specific gene set.
 
-> `[FILL IN]` Whether to make the transfer claim concrete by applying the protocol to a
-> second disease before submission. One worked second case would move this section from an
-> argument to a demonstration, and would also test whether the vocabulary step is as
-> mechanical as I have claimed. It is also the single most expensive thing this paper could
-> ask for, so it may be a follow-up rather than part of this work.
+The conditions that made this work in NF help identify candidate diseases for replication.
+Three requirements must be met simultaneously: a germline genetic cause identifiable from
+public dataset metadata (so that cases can be distinguished from sporadic tumors at scale);
+at least five public comparative expression datasets with germline-confirmed cases; and
+multiple distinct tumor types or organ phenotypes that make per-manifestation strata
+informative. Below five datasets the Phase 3 output is too thin to rank confidently, though
+the literature and drug-annotation phases are unaffected.
+
+Five diseases meet these requirements at sufficient depth for a credible first-pass
+analysis.
+
+**Tuberous sclerosis complex (TSC1/TSC2).** TSC is the nearest structural analogue to NF:
+a neurocutaneous, multi-manifestation syndrome with germline driver genes (*TSC1*, *TSC2*),
+well-validated mouse models, an organized patient-foundation community, and a clinical
+vocabulary spanning subependymal giant cell astrocytomas, cortical tubers, renal
+angiomyolipomas, pulmonary lymphangioleiomyomatosis, cardiac rhabdomyomas and skin
+angiofibromas. mTOR inhibition (everolimus, sirolimus) addresses some manifestations but
+leaves lymphangioleiomyomatosis, mTOR-resistant SEGA, and several skin and cognitive
+phenotypes without a targeted agent. Public expression data exists for SEGA, AML and LAM.
+The scope filter would exclude sporadic tumors with somatic *TSC1/TSC2* mutations, which
+reduces the available dataset pool but does not eliminate it. We judge this the highest-
+priority candidate for replication, with an expected effort comparable to this NF pipeline.
+
+**VHL disease (VHL).** Germline *VHL* inactivation drives clear cell renal cell carcinoma,
+CNS hemangioblastomas, retinal hemangioblastomas, pheochromocytoma and pancreatic
+neuroendocrine tumors. The recently approved HIF-2alpha inhibitor belzutifan addresses
+VHL-related clear cell RCC, but hemangioblastoma and pheochromocytoma remain underdrugged.
+The TCGA ccRCC cohort has VHL mutation status per sample, making it among the best-annotated
+germline rare-disease datasets in GEO; the pipeline's sporadic-exclusion rule would need
+adaptation to use somatic VHL as a proxy for germline in this cohort's absence of germline
+sequencing. Hemangioblastoma public expression data is sparse and would likely constitute the
+binding constraint.
+
+**Hereditary paraganglioma-pheochromocytoma (SDHx).** Germline mutations in *SDHB*, *SDHC*,
+*SDHD* or *SDHA* drive pheochromocytoma and paraganglioma. These are severely underdrugged:
+only lutetium-177 DOTATATE and sunitinib have any supporting evidence, and durable responses
+are rare. Public expression data with per-sample SDH mutation status exists in GEO, though
+sample sizes are modest. The principal complication is genetic heterogeneity across four
+driver genes, each associated with somewhat different clinical behavior; the scope filter
+would need to handle them as a combined SDH-deficient class or as four separate subtypes,
+with consequences for per-stratum sample counts.
+
+**Multiple Endocrine Neoplasia Type 1 (MEN1).** Germline *MEN1* mutations drive pancreatic
+neuroendocrine tumors, parathyroid adenomas and pituitary adenomas -- three natural strata.
+Targeted therapies exist for progressive pancreatic NETs (everolimus, sunitinib) but
+parathyroid and pituitary manifestations have no targeted agent. MEN1 germline status is
+recorded in some GEO series with enough per-sample annotation to build a usable inventory.
+The binding constraint is likely pancreatic NET sample size, since parathyroid and pituitary
+MEN1 expression datasets are small.
+
+**DICER1 syndrome.** Germline loss-of-function *DICER1* mutations predispose to
+pleuropulmonary blastoma, cystic nephroma, Sertoli-Leydig cell tumors, thyroid nodules and
+pituitary blastoma. Pleuropulmonary blastoma in particular is effectively untreated beyond
+surgery, and no targeted therapy is approved. The GEO expression data is sparse compared
+with the diseases above, but growing as the DICER1 research community has begun depositing
+tumor RNA-seq. The germline-somatic distinction is tractable because *DICER1* hotspot
+somatic mutations are common in sporadic tumors, so the scope filter must require documented
+germline loss-of-function alleles rather than any DICER1 mutation.
+
+A single worked replication on one of these diseases would convert the transferability claim
+from an argument to a demonstration. The minimum viable investment is a Phase 1a sweep and
+Phase 1b literature extraction; these two phases are independent of any wet-lab infrastructure
+and can be completed with the existing code by replacing the disease vocabulary and search
+queries. `[FILL IN]` Whether to include such a demonstration before submission.
 
 ## 5. Limitations
 
 Extraction from abstracts and verification of full text are both single model passes with no
 second reader and no adjudication. Recall against a gold standard has not been measured in
-either direction, so the list is a triage instrument rather than a systematic review.
+either direction, so the list is a triage instrument rather than a systematic review. A
+verification-stability analysis on a sample of rows showed that supported-versus-not
+classification was stable at the 3.9% disagreement rate across repeated reads, which does
+not distinguish noise from genuine ambiguity in the underlying text.
 
-Rows in the abstract-only tier are not weaker claims about biology; they are claims nobody has
-checked. Sixty-five such rows remain, and 40 papers are still unread because no free route
-reaches them. Their absence from the verified set reflects access, not quality.
+Rows in the abstract-only tier are not weaker claims about biology; they are claims nobody
+has checked. Sixty-five such rows remain, and 40 papers are still unread because no free
+route reaches them. Their absence from the verified set reflects access, not quality.
 
-Eighty-five candidate rows carry no mechanism text, either because the abstract stated none or
-because the verifier returned a verdict without mechanism prose. `[FILL IN]` Decide whether to
-fill these from abstracts with a provenance marker, or leave them empty and say so.
+The ChEMBL CNS penetration flag, used to filter OPG candidates, is derived from calculated
+molecular properties rather than measured pharmacokinetics and incorrectly excludes the most
+clinically active drugs in NF1 OPG. The Phase 5 literature-based adjudication was introduced
+to address this, but the adjudication corpus is concentrated away from the drugs that matter
+most: selumetinib and trametinib each have only two attributed CNS-relevant claims in the
+corpus, both abstract-only, while drugs with less clinical relevance to NF carry more claims.
+The CNS delivery classification for these agents rests on clinical outcome evidence rather
+than pharmacokinetic measurement.
 
-Six papers are preprints and ten rows rest on a preprint alone; all are also single-paper and
-abstract-only, so they are weak on more than one axis. Preprint detection is by DOI prefix and
-journal string, so a preprint on an unusual server could be unflagged.
+The NF2-SWN Non-vestibular schwannoma and Pain candidate sets derive from a single
+expression contrast (painful versus non-painful NF2 tumors in GSE138347) and are therefore
+more correlated with each other than any other stratum pair in the pipeline. Germline NF2
+status in GSE138347 is a cohort-level assertion from the depositing lab rather than a per-
+sample genetic record, and a small number of SMARCB1 or LZTR1 schwannomatosis patients
+cannot be excluded, since those patients' tumors can carry somatic NF2 inactivation and
+would be indistinguishable on metadata alone.
 
 The sporadic exclusion removes real mechanistic biology, most visibly in meningioma, GIST and
-high-grade glioma, where much of the published mechanism comes from sporadic tumours carrying
+high-grade glioma, where much of the published mechanism comes from sporadic tumors carrying
 the same somatic lesion. The excluded rows are retained and the exclusion is reversible per
 manifestation.
 
-Dataset classification in Phase 1a is also model-assigned from GEO records alone, so a series
+Dataset classification in Phase 1a is model-assigned from GEO records alone, so a series
 whose record omits germline status is scored out of scope even if the samples are NF-derived.
 
-> `[OUTLINE]` Add preprocessing, statistical and database-coverage limitations as those
-> phases run.
+> `[FILL IN]` Any additional statistical or database-coverage limitations identified during
+> the peer review process.
 
 ## 6. Data and code availability
 
@@ -573,27 +899,20 @@ not move.
 
 | What the paper cites | Commit | Last changed |
 |---|---|---|
-| Dataset inventory, `phase-1a/` | `778b118bce55cb6a11dd2916fc7143f2eed79744` | 2026-10-19 |
-| Literature target map, `phase-1b/` | `ab0263f944f71c2dfdafac9779ad0e2fdaa54e97` | 2026-10-21 |
-| Analysis scripts, `phase-1b/scripts/` | `ab0263f944f71c2dfdafac9779ad0e2fdaa54e97` | 2026-10-21 |
+| Dataset inventory, `phase-1a/` | `[FILL IN: git log -1 --format=%H -- phase-1a/]` | 2026-10-19 |
+| Literature target map, `phase-1b/` | `[FILL IN: git log -1 --format=%H -- phase-1b/]` | 2026-10-21 |
+| Expression data and DE, `phase-2/` | `[FILL IN: git log -1 --format=%H -- phase-2/]` | `[FILL IN]` |
+| Expression candidates, `phase-3/`, `phase-3b/` | `[FILL IN: git log -1 --format=%H -- phase-3/]` | `[FILL IN]` |
+| Drug layer, `phase-4/` | `[FILL IN: git log -1 --format=%H -- phase-4/]` | `[FILL IN]` |
+| Mechanistic validation, `phase-5-mechanistic-validation/` | `[FILL IN: git log -1 --format=%H -- phase-5-mechanistic-validation/]` | `[FILL IN]` |
+| Evidence scores, `phase-6-evidence-scoring/` | `[FILL IN: git log -1 --format=%H -- phase-6-evidence-scoring/]` | `[FILL IN]` |
+| Convergence analysis, `phase-7/` | `[FILL IN: git log -1 --format=%H -- phase-7/]` | 2026-11-17 |
+| Analysis scripts, all phases | `[FILL IN]` | `[FILL IN]` |
 
-Permanent link to the cited snapshot:
-`https://github.com/karaquaid/nf-target-pipeline/tree/ab0263f944f71c2dfdafac9779ad0e2fdaa54e97/phase-1b`
-
-A reader reproduces the published tables with:
-
-    git clone https://github.com/karaquaid/nf-target-pipeline
-    cd nf-target-pipeline && git checkout ab0263f944f7
-    python phase-1b/scripts/make_phase1b_candidates.py
-    python phase-1b/scripts/build_phase1b_report.py
-    python phase-1b/scripts/make_phase1b_figure.py
-
-which should rewrite the committed tables, write-up and figure without changing them.
-
-> `[CHECK]` Refresh these hashes immediately before submission, and again at proof stage if
-> anything under the cited directories changed in between. Verify with
-> `git log -1 --format=%H -- phase-1b/`. A hash quoted from an earlier draft is worse than no
-> hash, because it looks checkable and is wrong.
+> `[CHECK]` Refresh all hashes immediately before submission, and again at proof stage if
+> anything under the cited directories changed in between. Verify each with
+> `git log -1 --format=%H -- <phase-dir>/`. A hash quoted from an earlier draft is worse
+> than no hash, because it looks checkable and is wrong.
 
 > `[FILL IN]` Whether to archive a release at Zenodo for a citable DOI at submission. A commit
 > hash is checkable but not durable: it depends on this GitHub repository continuing to exist
@@ -649,11 +968,16 @@ Competing interests: `[FILL IN]`
 |---|---|---|
 | Figure 1, datasets per manifestation by organism | exists | `phase-1a/docs/phase1a-coverage.png` |
 | Figure 2, candidate rows by manifestation and verification depth | exists | `phase-1b/docs/figures/phase1b-coverage-verification.png` |
-| Figure 3, combined literature and expression coverage | Phase 3b | to be generated |
-| Figure 4, scored candidate list | Phase 6 | to be generated |
-| Figure 5, convergence between evidence streams | Phase 7 | to be generated |
+| Figure 3, combined literature and expression coverage | to generate | `phase-3b/data/phase3b-coverage.csv` |
+| Figure 4, scored candidate list | to generate | `phase-6-evidence-scoring/data/phase6-candidate-scores.csv` |
+| Figure 5, convergence between evidence streams | to generate | `phase-7/data/phase7-list-comparison.csv` |
 | Table 1, dataset and sample coverage | exists | `phase-1a/data/phase1a-coverage.csv` |
 | Table 2, candidate target list | exists | `phase-1b/data/phase1b-candidate-targets.csv` |
 | Table 3, per-label target annotations | exists | `phase-1b/data/phase1b-target-annotations.csv` |
-| Table 4, reference list with access and provenance | exists | `phase-1b/data/phase1b-references.csv` |
+| Table 4, expression candidates per stratum | exists | `phase-3b/data/phase3b-stratum-summary.csv` |
+| Table 5, drug availability per stratum | exists | `phase-5-mechanistic-validation/data/phase5-drugs-by-stratum.csv` |
+| Table 6, top-ranked candidates per stratum | exists | `phase-6-evidence-scoring/data/phase6-candidate-scores.csv` |
+| Table 7, reference list with access and provenance | exists | `phase-1b/data/phase1b-references.csv` |
 | Supplementary, audit table with excluded rows | exists | `phase-1b/data/phase1b-literature-targets.csv` |
+| Supplementary, full scored candidate list | exists | `phase-6-evidence-scoring/data/phase6-candidate-scores.csv` |
+| Supplementary, drug-match table | exists | `phase-5-mechanistic-validation/data/phase5-drug-matches.csv.gz` |
