@@ -25,13 +25,19 @@ DECISION = {
     ),
 }
 
-CNS_MANIFESTATIONS = {
-    "Optic pathway glioma",
-    "High grade glioma",
-    "Non-optic LGG",
-    "Cognition / Behavioral / Learning",
-}
-TOPICAL_ELIGIBLE = {"Cutaneous neurofibroma", "ANNUBP / atypical neurofibroma"}
+# The delivery-route rules are Phase 4's, and this section of the report
+# describes what Phase 4 will do, so import them rather than restating them.
+# They were duplicated here, in phase4_targets.py and in phase4_dossier.py until
+# 2026-11-17, when the three copies were found to disagree.
+try:
+    from phase4_targets import CNS_RELEVANT as CNS_MANIFESTATIONS
+    from phase4_targets import TOPICAL_ELIGIBLE
+except ModuleNotFoundError:  # phase-4/scripts is not on sys.path
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "phase-4" / "scripts"))
+    from phase4_targets import CNS_RELEVANT as CNS_MANIFESTATIONS
+    from phase4_targets import TOPICAL_ELIGIBLE
 
 
 def fmt_int(value) -> str:
