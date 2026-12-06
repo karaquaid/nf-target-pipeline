@@ -26,7 +26,7 @@ Of those genes, 1,861 resolved to a current HGNC symbol directly and 41 through 
 
 | Disease | Manifestation | Targets | With a drug | With an approved drug | Undrugged but tractable | Route-appropriate drugs |
 | --- | --- | --- | --- | --- | --- | --- |
-| NF1 | ANNUBP / atypical neurofibroma | 63 | 43 | 10 | 19 | 210 |
+| NF1 | ANNUBP / atypical neurofibroma | 63 | 43 | 10 | 19 | 206 |
 | NF1 | Bone defects | 93 | 42 | 16 | 41 | 316 |
 | NF1 | Cutaneous neurofibroma | 425 | 173 | 38 | 234 | 615 |
 | NF1 | Malignant peripheral nerve sheath tumor (MPNST) | 858 | 393 | 86 | 438 | 1,083 |
@@ -34,15 +34,15 @@ Of those genes, 1,861 resolved to a current HGNC symbol directly and 41 through 
 | NF1 | Plexiform neurofibroma | 808 | 378 | 85 | 405 | 1,190 |
 | NF2-SWN | Non-vestibular schwannoma | 221 | 95 | 25 | 98 | 353 |
 | NF2-SWN | Pain | 192 | 67 | 6 | 97 | 53 |
-| NF2-SWN | Vestibular schwannoma | 668 | 309 | 77 | 302 | 1,041 |
+| NF2-SWN | Vestibular schwannoma | 668 | 309 | 77 | 302 | 205 |
 
 ## Delivery route and CNS penetration
 
-The filter was applied to 39,138 target-drug pairs. 33,349 carry no clinical route in ChEMBL and no openFDA label, which is the expected state for a preclinical screening hit and is recorded as unknown rather than inappropriate. Of the pairs where a route is known, 427 are flagged delivery-inappropriate and kept for audit: 267 topical-only drugs against a manifestation needing a systemic route, 144 systemic drugs predicted not to cross the blood-brain barrier against a CNS manifestation, and 16 biologics against a CNS manifestation.
+The filter was applied to 39,138 target-drug pairs. 33,349 carry no clinical route in ChEMBL and no openFDA label, which is the expected state for a preclinical screening hit and is recorded as unknown rather than inappropriate. Of the pairs where a route is known, 715 are flagged delivery-inappropriate and kept for audit: 271 topical-only drugs against a manifestation needing a systemic route, 394 systemic drugs predicted not to cross the blood-brain barrier against a CNS manifestation, and 50 biologics against a CNS manifestation.
 
 The CNS flag is a prediction from ChEMBL's calculated molecular properties, not a permeability measurement: ChEMBL holds no experimental blood-brain-barrier data. Across 4,005 drugs it reads 1,773 predicted permeant, 1,771 predicted non-permeant, 221 biologics and 240 with no calculated properties. The thresholds are stated in phase-4/scripts/phase4_admet.py and in phase-4/data/phase4-admet-provenance.json.
 
-Optic pathway glioma is the only selected manifestation that triggers the CNS requirement. Cutaneous neurofibroma and ANNUBP / atypical neurofibroma are the only two where topical delivery is acceptable.
+Optic pathway glioma and Vestibular schwannoma trigger the CNS requirement; a drug has to reach an intracranial compartment to treat them, whatever the lesion's own vasculature looks like. Cutaneous neurofibroma accepts topical delivery. ANNUBP / atypical neurofibroma was in that second set until 2026-11-17 and is not any more: it arises within deep or plexiform neurofibromas, on the progression path to MPNST, so topical drug cannot reach it.
 
 ## Clinical stage
 
@@ -95,7 +95,7 @@ A third is a schema drift rather than an access problem: Open Targets no longer 
 | phase4-identifiers.csv | symbol to UniProt and Ensembl, with unresolved symbols kept |
 | phase4-symbol-corrections.csv | the two platform-annotation corruptions and the one non-gene label |
 | phase4-drug-interactions.csv.gz | one row per target and drug, with the source of each claim |
-| phase4-opentargets-tractability.csv | tractability buckets per target and modality |
+| phase4-opentargets-tractability.csv.gz | tractability buckets per target and modality |
 | phase4-chembl-drugs.csv.gz | drug records including max_phase and route booleans |
 | phase4-chembl-mechanisms.csv.gz | mechanism of action per drug |
 | phase4-nf-trials.csv, phase4-trial-drugs.csv | NF interventional trials and their drugs |
