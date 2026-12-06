@@ -98,15 +98,35 @@ def read_verbatim(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, dtype=str, keep_default_na=False, low_memory=False)
 
 
+def drop_annotations(df: pd.DataFrame, columns) -> pd.DataFrame:
+    """Remove columns this pass is about to write.
+
+    Annotation is append-by-merge, so running it twice on the same table used
+    to collide: pandas suffixed the second copy and the script then failed
+    looking for a column that had become `..._x`. Phase 4 has to be re-runnable
+    - the delivery-route fix regenerates the dossier, which drops these columns
+    and requires both annotation passes again - so each pass now clears its own
+    output first. Columns it does not own are untouched.
+    """
+    return df.drop(columns=[c for c in columns if c in df.columns])
+
+
 def label_drug(drug: str, display: str, confidence: str) -> str:
     """The display label. A call the classifier marked provisional says so
     here too, so a reader of `top_drugs` is never handed a bare class name
     that rests on a narrow margin or a two-isoform panel."""
     if not display:
         return str(drug)
-    if str(confidence).startswith("provisional_"):
-        return f"{drug} ({display}, provisional)"
-    return f"{drug} ({display})"
+    suffix = (
+        f" ({display}, provisional)"
+        if str(confidence).startswith("provisional_")
+        else f" ({display})"
+    )
+    # Idempotent: a `top_drugs` string that already carries the label is left
+    # alone, so re-running the pass cannot produce "drug (pan-HDAC) (pan-HDAC)".
+    if str(drug).endswith(suffix):
+        return str(drug)
+    return f"{drug}{suffix}"
 
 
 def load_classes(repo: Path) -> pd.DataFrame:
@@ -124,6 +144,10 @@ def load_classes(repo: Path) -> pd.DataFrame:
 
 
 def annotate_drug_rows(df: pd.DataFrame, cls: pd.DataFrame) -> pd.DataFrame:
+    df = drop_annotations(
+        df,
+        [c for c in cls.columns if c != "drug_name"] + ["isoform_family", "drug_name_with_isoform"],
+    )
     before_cols = list(df.columns)
     in_family = df["gene_symbol"].astype(str).str.match(HDAC_GENE_RE)
     out = df.merge(cls, on="drug_name", how="left", suffixes=("", "_cls"))
@@ -187,6 +211,16 @@ def class_mix(drug_rows: pd.DataFrame) -> tuple[str, str]:
 def annotate_target_rows(
     targets: pd.DataFrame, drug_rows: pd.DataFrame, key: list[str]
 ) -> pd.DataFrame:
+    targets = drop_annotations(
+        targets,
+        [
+            "drug_isoform_class_counts",
+            "isoform_class_exemplars",
+            "isoform_family",
+            "isoform_specificity_flag",
+            "mechanism_development_note",
+        ],
+    )
     in_family = targets["gene_symbol"].astype(str).str.match(HDAC_GENE_RE)
     mix = (
         drug_rows[drug_rows["isoform_family"] == "HDAC"]

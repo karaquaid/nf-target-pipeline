@@ -59,9 +59,78 @@ SYSTEMIC_LABEL_ROUTES = {
     "BUCCAL",
     "NASAL",
     "INTRAVENOUS DRIP",
+    "INTRAVENOUS BOLUS",
     "PARENTERAL",
 }
-TOPICAL_LABEL_ROUTES = {"TOPICAL", "CUTANEOUS", "OPHTHALMIC", "OTIC", "DENTAL", "INTRALESIONAL"}
+TOPICAL_LABEL_ROUTES = {"TOPICAL", "CUTANEOUS", "OPHTHALMIC", "OTIC", "AURICULAR (OTIC)", "DENTAL"}
+
+# Injection and instillation routes that deliver a drug to one site and do not
+# make it available to a tumour elsewhere. Kept separate from both systemic and
+# topical because ChEMBL's `parenteral` boolean means "given by injection" and
+# says nothing about where the drug ends up: collagenase clostridium
+# histolyticum is injected into a Dupuytren cord, aflibercept into the vitreous,
+# ropivacaine around a nerve. Reading any of those as a systemic route put
+# undeliverable drugs in front of deep-tumour manifestations.
+# INTRALESIONAL moved here from TOPICAL_LABEL_ROUTES: it is a real delivery
+# route for a skin lesion, but it is an injection, not a topical application.
+# INTRA-ARTERIAL is regional (hepatic arterial infusion of floxuridine), not a
+# general systemic route, so it sits here too.
+LOCAL_LABEL_ROUTES = {
+    "INTRALESIONAL",
+    "INTRAVITREAL",
+    "INTRAOCULAR",
+    "INTRACAMERAL",
+    "SUBCONJUNCTIVAL",
+    "RETROBULBAR",
+    "INTRA-ARTICULAR",
+    "INTRABURSAL",
+    "INTRASYNOVIAL",
+    "INTRATENDINOUS",
+    "INFILTRATION",
+    "PERINEURAL",
+    "EPIDURAL",
+    "INTRACAUDAL",
+    "SUBMUCOSAL",
+    "SUBGINGIVAL",
+    "INTRACAVERNOUS",
+    "INTRAVESICAL",
+    "INTRAUTERINE",
+    "VAGINAL",
+    "INTRADERMAL",
+    "PERCUTANEOUS",
+    "INTRATYMPANIC",
+    "INTRAPLEURAL",
+    "INTRACAVITARY",
+    "INTRA-ARTERIAL",
+    "IRRIGATION",
+    "SOFT TISSUE",
+}
+
+# The subset of local routes that puts a drug into skin or soft tissue, which
+# is what a cutaneous neurofibroma needs. A drug whose only local route is a
+# different compartment - ranibizumab into the vitreous, valrubicin into the
+# bladder, triamcinolone hexacetonide into a joint - is local AND undeliverable
+# here, so it is excluded rather than passed.
+LOCAL_SOFT_TISSUE_ROUTES = {
+    "INTRALESIONAL",
+    "INTRADERMAL",
+    "INFILTRATION",
+    "PERCUTANEOUS",
+    "SOFT TISSUE",
+}
+
+# Manifestations where a drug injected into the lesion itself is a plausible
+# delivery route, as opposed to one that has to travel there. Deliberately the
+# same cutaneous-accessible set as TOPICAL_ELIGIBLE, and supported by trial
+# precedent: intralesional deoxycholic acid (NCT06120036, NCT06300502) and
+# intralesional talimogene laherparepvec (NCT07102394) in NF1 cutaneous
+# neurofibroma. Plexiform neurofibroma and MPNST are not in it: the only local
+# studies in those tumours are needle ablation (NCT05199376) and intratumoural
+# immunotherapy (NCT02700230), neither of which is a drug injected for local
+# pharmacology. Non-vestibular schwannoma is an open question - NCT05521048
+# injects doxycycline into cutaneous schwannomas in NF2 - and is left out until
+# the plan rules on it, because that manifestation also covers deep tumours.
+LOCAL_INJECTION_ELIGIBLE = set(TOPICAL_ELIGIBLE)
 
 TRACTABILITY_PRIORITY = [
     "Approved Drug",
@@ -94,21 +163,65 @@ def read_either(data: Path, name: str) -> pd.DataFrame:
     raise FileNotFoundError(f"neither {plain} nor {gz}")
 
 
+def split_routes(value) -> set:
+    return {r.strip().upper() for r in str(value or "").split(";") if r.strip()}
+
+
 def route_verdict(row) -> tuple:
-    """Returns (flag, reason). Never drops a drug."""
+    """Returns (flag, reason). Never drops a drug.
+
+    ChEMBL's `parenteral` boolean is not evidence of systemic delivery - it
+    means the drug is injected, and an injection can be systemic (intravenous
+    cytarabine) or local (collagenase into a Dupuytren cord, aflibercept into
+    the vitreous). Only a specific route code, from an openFDA label or from
+    phase4-openfda-routes.csv, settles which. A parenteral drug with no
+    specific route resolved is therefore route_unknown_parenteral: an open
+    question, not a systemic option.
+    """
     manifestation = row["manifestation"]
     topical_ok = manifestation in TOPICAL_ELIGIBLE
+    local_ok = manifestation in LOCAL_INJECTION_ELIGIBLE
 
     chembl_oral = bool(row.get("oral") is True)
     chembl_parenteral = bool(row.get("parenteral") is True)
     chembl_topical = bool(row.get("topical") is True)
-    label_routes = {
-        r.strip().upper() for r in str(row.get("routes") or "").split(";") if r.strip()
-    }
-    systemic = chembl_oral or chembl_parenteral or bool(label_routes & SYSTEMIC_LABEL_ROUTES)
-    topical = chembl_topical or bool(label_routes & TOPICAL_LABEL_ROUTES)
+    label_routes = split_routes(row.get("routes")) | split_routes(row.get("resolved_routes"))
+    systemic_routes = label_routes & SYSTEMIC_LABEL_ROUTES
+    local_routes = label_routes & LOCAL_LABEL_ROUTES
+    topical_routes = label_routes & TOPICAL_LABEL_ROUTES
+
+    systemic = chembl_oral or bool(systemic_routes)
+    topical = chembl_topical or bool(topical_routes)
+    local = bool(local_routes)
+
+    if not systemic and local:
+        where = ", ".join(sorted(local_routes)).lower()
+        soft_tissue = local_routes & LOCAL_SOFT_TISSUE_ROUTES
+        if local_ok and soft_tissue:
+            return (
+                "appropriate_local_injection",
+                f"local delivery only ({where}), injectable into skin or soft tissue, which is "
+                f"acceptable for {manifestation}",
+            )
+        if local_ok:
+            return (
+                "excluded_local_injection_other_compartment",
+                f"local delivery only ({where}), a compartment that is not the lesion in "
+                f"{manifestation}",
+            )
+        return (
+            "excluded_local_injection_only",
+            f"local delivery only ({where}), excluded for {manifestation}, which needs a "
+            "systemic route",
+        )
 
     if not systemic and not topical:
+        if chembl_parenteral:
+            return (
+                "route_unknown_parenteral",
+                "ChEMBL records an injected route but no specific route of administration was "
+                "resolved from openFDA, so systemic and local injection cannot be told apart",
+            )
         phase = row.get("max_phase_numeric")
         if pd.isna(phase) or phase < 1:
             # ChEMBL sets the route booleans only for compounds with clinical
@@ -195,6 +308,20 @@ def main() -> None:
         drugs["routes"] = pd.NA
         drugs["has_boxed_warning"] = pd.NA
         drugs["openfda_queried"] = False
+    # Specific route codes recovered from the NDC directory and Drugs@FDA for
+    # drugs whose SPL carried no openfda.route. Without this the route filter
+    # falls back on ChEMBL's parenteral boolean, which cannot distinguish an
+    # intravenous drug from one injected into a single lesion.
+    routes_extra = read_optional(data / "phase4-openfda-routes.csv")
+    if len(routes_extra):
+        drugs = drugs.merge(
+            routes_extra[["drug_key", "resolved_routes", "resolution_source"]],
+            on="drug_key",
+            how="left",
+        )
+    else:
+        drugs["resolved_routes"] = pd.NA
+        drugs["resolution_source"] = "not assessed: phase4-openfda-routes.csv absent"
     if len(faers) and "drug_key" in faers.columns:
         drugs = drugs.merge(faers, on="drug_key", how="left")
     for col in ("total_reports", "serious_reports"):
@@ -284,6 +411,8 @@ def main() -> None:
         "parenteral",
         "topical",
         "routes",
+        "resolved_routes",
+        "resolution_source",
         "cns_penetration_flag",
         "bbb_required",
         "route_flag",
@@ -343,11 +472,26 @@ def main() -> None:
             best_max_phase=("max_phase_numeric", "max"),
             n_route_appropriate_drugs=("route_appropriate", "sum"),
             n_excluded_topical_only=("route_flag", lambda s: int((s == "excluded_topical_only").sum())),
+            n_excluded_local_injection_only=(
+                "route_flag",
+                lambda s: int(
+                    s.isin(
+                        {
+                            "excluded_local_injection_only",
+                            "excluded_local_injection_other_compartment",
+                        }
+                    ).sum()
+                ),
+            ),
             n_excluded_not_bbb=(
                 "route_flag",
                 lambda s: int(s.isin({"excluded_not_bbb_penetrant", "excluded_biologic_cns"}).sum()),
             ),
             n_route_unknown=("route_flag", lambda s: int((s == "route_unknown").sum())),
+            n_route_unknown_parenteral=(
+                "route_flag",
+                lambda s: int((s == "route_unknown_parenteral").sum()),
+            ),
             n_drugs_in_manifestation_trials=("n_manifestation_trials", lambda s: int(s.notna().sum())),
             n_drugs_in_nf_specific_trials=("n_nf_specific_trials", lambda s: int(s.notna().sum())),
             n_drugs_black_box=("has_boxed_warning", lambda s: int((s == True).sum())),  # noqa: E712
@@ -377,8 +521,10 @@ def main() -> None:
         "n_drugs_approved",
         "n_route_appropriate_drugs",
         "n_excluded_topical_only",
+        "n_excluded_local_injection_only",
         "n_excluded_not_bbb",
         "n_route_unknown",
+        "n_route_unknown_parenteral",
         "n_drugs_in_manifestation_trials",
         "n_drugs_in_nf_specific_trials",
         "n_drugs_black_box",

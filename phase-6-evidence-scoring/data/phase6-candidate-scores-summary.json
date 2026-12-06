@@ -30,7 +30,7 @@
     "5": 42,
     "6": 1
   },
-  "route_downweighted": 11,
+  "route_downweighted": 27,
   "safety_downweighted": 498,
   "delivery_basis_counts": {
     "no_assessed_drug": 1007,
@@ -39,7 +39,7 @@
     "no_drug": 19
   },
   "score_quartiles": {
-    "0.25": 0.515,
+    "0.25": 0.512,
     "0.5": 0.578,
     "0.75": 0.635
   },
@@ -101,18 +101,6 @@
     {
       "disease": "NF1",
       "manifestation": "Plexiform neurofibroma",
-      "gene_symbol": "COL11A1",
-      "score": 0.77
-    },
-    {
-      "disease": "NF1",
-      "manifestation": "Plexiform neurofibroma",
-      "gene_symbol": "COL4A5",
-      "score": 0.77
-    },
-    {
-      "disease": "NF1",
-      "manifestation": "Plexiform neurofibroma",
       "gene_symbol": "PDK1",
       "score": 0.77
     },
@@ -120,6 +108,18 @@
       "disease": "NF1",
       "manifestation": "Plexiform neurofibroma",
       "gene_symbol": "E2F7",
+      "score": 0.77
+    },
+    {
+      "disease": "NF1",
+      "manifestation": "Plexiform neurofibroma",
+      "gene_symbol": "COL11A1",
+      "score": 0.77
+    },
+    {
+      "disease": "NF1",
+      "manifestation": "Plexiform neurofibroma",
+      "gene_symbol": "COL4A5",
       "score": 0.77
     },
     {
@@ -230,15 +230,15 @@
         "rank1_genes_changed": 1
       },
       "expression_0.20_literature_0.30": {
-        "spearman_vs_default": 0.964,
+        "spearman_vs_default": 0.965,
         "rank1_genes_changed": 2
       },
       "drug_stage_0.25_tractability_0.05": {
-        "spearman_vs_default": 0.956,
+        "spearman_vs_default": 0.957,
         "rank1_genes_changed": 0
       },
       "equal_weights_0.20": {
-        "spearman_vs_default": 0.964,
+        "spearman_vs_default": 0.966,
         "rank1_genes_changed": 1
       }
     },

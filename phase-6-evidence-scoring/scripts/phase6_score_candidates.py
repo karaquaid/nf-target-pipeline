@@ -364,7 +364,13 @@ def main() -> None:
                   else SAFETY_BLACK_BOX if boxed else SAFETY_CLEAN)
         route_ok = float(r.get("n_route_appropriate_drugs") or 0)
         topical_only = float(r.get("n_excluded_topical_only") or 0)
-        route = ROUTE_INAPPROPRIATE if (n_drugs and not route_ok and topical_only) else 1.00
+        # Local-injection-only drugs count the same way as topical-only ones
+        # (2026-12-06): both are drugs that exist and cannot reach this lesion.
+        # route_unknown_parenteral deliberately does NOT trigger the penalty -
+        # an unresolved route is an open question, not an exclusion.
+        local_only = float(r.get("n_excluded_local_injection_only") or 0)
+        undeliverable = topical_only or local_only
+        route = ROUTE_INAPPROPRIATE if (n_drugs and not route_ok and undeliverable) else 1.00
 
         rows.append({
             "gene_symbol": r["gene_symbol"], "disease": r["disease"], "manifestation": r["manifestation"],
