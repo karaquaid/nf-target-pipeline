@@ -43,6 +43,18 @@ def read_verbatim(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, dtype=str, keep_default_na=False, low_memory=False)
 
 
+def drop_annotations(df: pd.DataFrame, frame: pd.DataFrame, join_on) -> pd.DataFrame:
+    """Remove the columns `frame` is about to contribute.
+
+    Append-by-merge is not idempotent on its own: a second pass over an
+    already-annotated table collides, pandas suffixes the new copy, and the
+    column this script then reads by name is gone. Phase 4 has to be
+    re-runnable, so each pass clears its own output first.
+    """
+    owned = [c for c in frame.columns if c not in set(join_on)]
+    return df.drop(columns=[c for c in owned if c in df.columns])
+
+
 def as_count(series: pd.Series) -> pd.Series:
     """A count column written into a text-read table must still read as a
     count: a left join leaves NaN, which renders '4.0' if not coerced."""
@@ -173,6 +185,7 @@ def main() -> None:
         if not path.exists():
             continue
         df = read_verbatim(path)
+        df = drop_annotations(df, ctx, ["drug_up"])
         before = list(df.columns)
         df["_drug_up"] = df["drug_name"].astype(str).str.upper()
         out = df.merge(ctx, left_on="_drug_up", right_on="drug_up", how="left").drop(
@@ -198,6 +211,9 @@ def main() -> None:
         if not path.exists():
             continue
         df = read_verbatim(path)
+        df = drop_annotations(df, summary, KEY)
+        if len(lit):
+            df = drop_annotations(df, lit, KEY)
         before = list(df.columns)
         out = df.merge(summary, on=KEY, how="left")
         if len(lit):
