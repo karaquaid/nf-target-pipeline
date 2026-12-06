@@ -42,7 +42,7 @@ The filter was applied to 39,138 target-drug pairs. 33,349 carry no clinical rou
 
 The CNS flag is a prediction from ChEMBL's calculated molecular properties, not a permeability measurement: ChEMBL holds no experimental blood-brain-barrier data. Across 4,005 drugs it reads 1,773 predicted permeant, 1,771 predicted non-permeant, 221 biologics and 240 with no calculated properties. The thresholds are stated in phase-4/scripts/phase4_admet.py and in phase-4/data/phase4-admet-provenance.json.
 
-Optic pathway glioma is the only selected manifestation that triggers the CNS requirement. Cutaneous neurofibroma and ANNUBP / atypical neurofibroma are the only two where topical delivery is acceptable.
+Optic pathway glioma and Vestibular schwannoma trigger the CNS requirement; a drug has to reach an intracranial compartment to treat them, whatever the lesion's own vasculature looks like. Cutaneous neurofibroma accepts topical delivery. ANNUBP / atypical neurofibroma was in that second set until 2026-11-17 and is not any more: it arises within deep or plexiform neurofibromas, on the progression path to MPNST, so topical drug cannot reach it.
 
 ## Clinical stage
 
