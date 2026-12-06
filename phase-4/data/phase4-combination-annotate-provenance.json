@@ -1,0 +1,18 @@
+{
+  "built": "2026-12-01",
+  "script": "phase-4/scripts/phase4_combination_annotate.py",
+  "regimens_folded_into_existing_counts": false,
+  "counterfactual_if_folded": {
+    "rows_whose_n_drugs_would_change_if_regimens_were_folded_in": 504,
+    "largest_increase": 96,
+    "median_increase_where_nonzero": 5.0,
+    "rows_with_no_drug_but_a_regimen": 0
+  },
+  "tables": [
+    "phase4-drug-interactions.csv.gz: 20011 rows, 1385 with arm evidence",
+    "phase4-drug-route-flags.csv.gz: 39138 rows, 3551 with arm evidence",
+    "phase5-drug-matches.csv.gz: 36452 rows, 2971 with arm evidence",
+    "phase4-target-dossier.csv: 3752 rows, 504 reached by a combination regimen",
+    "phase5-drug-candidate-set.csv: 3647 rows, 455 reached by a combination regimen"
+  ]
+}

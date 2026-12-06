@@ -1,0 +1,44 @@
+{
+  "built": "2026-11-30",
+  "script": "phase-1b/scripts/phase1b_combination_claims.py",
+  "retrieval": {
+    "route": "Europe PMC fullTextXML, NCBI efetch fallback",
+    "connector_used": false,
+    "reason": "binding ruling 2026-11-17: connector PMC extraction deletes italicised symbols",
+    "bodies_retrieved": 29,
+    "bodies_attempted": 35
+  },
+  "counts": {
+    "rows_total": 303,
+    "rows_with_mechanism_text": 224,
+    "extracted_mode": {
+      "no_agent_described": 93,
+      "monotherapy": 67,
+      "both": 26,
+      "unclear": 20,
+      "combination": 18
+    },
+    "rows_sent_for_verification": 44,
+    "verification_calls_empty_after_retry": 0,
+    "verification_stop_reasons": {
+      "end_turn": 39
+    },
+    "verification_verdicts": {
+      "monotherapy_also_shown": 20,
+      "unverifiable_agent_absent_from_body": 9,
+      "combination_confirmed": 7,
+      "unverifiable_no_full_text": 5,
+      "not_supported": 2,
+      "monotherapy_only": 1
+    },
+    "final_mode": {
+      "no_agent_described": 93,
+      "not_assessable_no_mechanism_text": 79,
+      "monotherapy": 68,
+      "both": 30,
+      "unclear": 20,
+      "combination": 11,
+      "combination_claim_not_supported_by_body": 2
+    }
+  }
+}
