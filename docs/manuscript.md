@@ -91,9 +91,10 @@ Neurofibromatosis type 1 (NF1), NF2-related schwannomatosis (NF2-SWN) and schwan
 (SWN) are germline tumor-predisposition syndromes whose manifestations span peripheral nerve
 sheath tumors, central nervous system tumors, skeletal and cardiovascular features, pain,
 and cognitive and behavioral phenotypes. The genetic causes have been known for three
-decades, and one targeted therapy, the MEK1/2 inhibitor selumetinib, is approved for
-inoperable plexiform neurofibroma. Beyond that single node, therapeutic options remain
-limited, and most manifestations have no targeted agent at all.
+decades, and two targeted therapies have reached approval for NF1 plexiform neurofibroma:
+selumetinib (Koselugo, approved 2020, indication expanded to adults 2025) and mirdametinib
+(Gomekli, approved February 2025), both MEK1/2 inhibitors. Beyond those two agents,
+therapeutic options remain limited, and most manifestations have no targeted agent at all.
 
 Target discovery in this setting is limited less by the absence of candidate biology than by
 the state of the evidence about it. Three problems recur.
