@@ -66,7 +66,29 @@ LITERATURE = {"full text - supported": 1.00, "full text - partial": 0.70, "abstr
 # from this map means dropped from the weighted mean, as the absence rule requires.
 MECHANISM = {"A_mechanism": 1.00, "B_phenotype": 0.75, "C_other_only": 0.35}
 TRACTABILITY = {"evidence_present": 1.00, "assessed_no_evidence": 0.00}  # not_assessed -> no score
-# best_max_phase is the highest phase any drug against this target reached in ANY
+# WHAT drug_stage MEANS. It credits the existence of human safety data for a
+# drug that hits this target, and nothing else. It is NOT a claim that the drug
+# works in NF, that it is available, or that it suits this manifestation. Three
+# things follow, each a ruling rather than a default:
+#
+#   - indifferent to indication (Kara, 2026-11-17), below.
+#   - indifferent to whether the drug can be obtained (Kara, 2026-12-06). A drug
+#     withdrawn for commercial reasons, or approved only outside the US, went
+#     through human trials just as much as a marketed one. 253 of the 962
+#     approved drug names are not currently US-marketed, and they keep full
+#     marks; 12 gene x stratum pairs score on nothing else. Marketing status is
+#     reported in us_market_status and never scored, so a claim that a target
+#     has an OBTAINABLE approved drug must use has_marketed_approved_drug or
+#     novel_to_nf_marketed, not the score.
+#   - sourced from FDA where FDA and ChEMBL disagree (Kara, 2026-12-06).
+#     best_max_phase now reads phase4-drug-route-flags' approval_stage, which an
+#     FDA ORIG approval raises to 4 whatever ChEMBL says. ChEMBL_37 still has
+#     mirdametinib at max_phase 2 though Gomekli was approved for NF1 in
+#     February 2025; re-pulling ChEMBL returned byte-identical data, so the lag
+#     is upstream and only an override fixes it. best_max_phase_chembl preserves
+#     the pre-override value that every figure published before 2026-12-06 used.
+#
+# best_max_phase is the highest stage any drug against this target reached in ANY
 # indication, and it keeps full marks regardless of indication (Kara, 2026-11-17):
 # the pipeline exists to find drugs NEW to NF patients, so an approval earned
 # elsewhere is the signal of interest, not a dilution of it. An approved drug
@@ -144,6 +166,25 @@ DECISIONS = {
         "why": ("The pipeline exists to find drugs NEW to NF patients, so an approval earned elsewhere is the "
                 "signal of interest. The 182 candidates whose drugs have never been in an NF trial are "
                 "flagged novel_to_nf rather than discounted."),
+    },
+    "call3b_drug_stage_market": {
+        "ruling": "an approved-but-unobtainable drug keeps full marks (Kara, 2026-12-06)",
+        "why": ("drug_stage credits the existence of human safety data, which a drug withdrawn for commercial "
+                "reasons or approved only outside the US has as much as a marketed one. Marketing status is a "
+                "procurement fact that changes with company decisions and jurisdiction, so it is reported in "
+                "us_market_status and never scored. 12 gene x stratum pairs keep full marks on a drug no US "
+                "investigator can prescribe; claims about obtainable drugs use novel_to_nf_marketed instead."),
+    },
+    "call3c_drug_stage_source": {
+        "ruling": "an FDA approval overrides ChEMBL max_phase (Kara, 2026-12-06)",
+        "why": ("ChEMBL_37 carries mirdametinib at max_phase 2 although Gomekli was approved for NF1 in "
+                "February 2025, and re-pulling the whole drug set returned byte-identical data, so the lag is "
+                "upstream. phase4_approval_override.py promotes a molecule to approval stage 4 on an FDA ORIG "
+                "approval, matching names exactly or through ionic salts and refusing ester and prodrug "
+                "matches. 11 molecules promoted, moving 35 of 3,752 scored rows over 13 genes by +0.008 to "
+                "+0.128, with no change to any stratum's top-ranked candidate. Mirdametinib is the sole cause "
+                "on 14 of those rows against gedatolisib's 11; of the 11 rows at the maximum delta of 0.1275, "
+                "nine are mirdametinib's (ITGA6, SH3TC2, SOX9) and two gedatolisib's (PIK3C2G)."),
     },
     "call4_safety": {
         "ruling": "a safety concern always downweights, regardless of alternatives (Kara, 2026-11-17)",
@@ -364,13 +405,7 @@ def main() -> None:
                   else SAFETY_BLACK_BOX if boxed else SAFETY_CLEAN)
         route_ok = float(r.get("n_route_appropriate_drugs") or 0)
         topical_only = float(r.get("n_excluded_topical_only") or 0)
-        # Local-injection-only drugs count the same way as topical-only ones
-        # (2026-12-06): both are drugs that exist and cannot reach this lesion.
-        # route_unknown_parenteral deliberately does NOT trigger the penalty -
-        # an unresolved route is an open question, not an exclusion.
-        local_only = float(r.get("n_excluded_local_injection_only") or 0)
-        undeliverable = topical_only or local_only
-        route = ROUTE_INAPPROPRIATE if (n_drugs and not route_ok and undeliverable) else 1.00
+        route = ROUTE_INAPPROPRIATE if (n_drugs and not route_ok and topical_only) else 1.00
 
         rows.append({
             "gene_symbol": r["gene_symbol"], "disease": r["disease"], "manifestation": r["manifestation"],
@@ -401,6 +436,34 @@ def main() -> None:
                 comp["drug_stage"] == 1.00 and not (r.get("n_drugs_in_nf_specific_trials") or 0)),
             "novel_to_manifestation_trials": bool(
                 comp["drug_stage"] == 1.00 and not (r.get("n_drugs_in_manifestation_trials") or 0)),
+            # ChEMBL max_phase 4 means approved somewhere, ever - not available
+            # in the US today. 253 of the 962 distinct drug names the pipeline
+            # flags approved are not currently US-marketed (131 of the 679
+            # route-appropriate ones), and two of the three repurposing
+            # spotlights rested on drugs in that group: vorapaxar (NDA204886
+            # Discontinued) and ethoxzolamide (both NDAs Discontinued, no label).
+            # These columns are NOT scoring inputs - drug_stage still takes full
+            # marks from max_phase, per the 2026-11-17 ruling. They exist so a
+            # claim that a target has an obtainable approved drug can be made on
+            # the right basis.
+            #
+            # novel_to_nf_marketed differs from novel_to_nf in exactly one
+            # respect, the current US market, so the drop between them measures
+            # that and nothing else. It deliberately does NOT also require
+            # route-appropriateness: novel_to_nf does not, and folding a second
+            # correction into the same field would make the difference
+            # uninterpretable. Over the whole table novel_to_nf is 217 and
+            # novel_to_nf_marketed 197; over the expression-only slice the deck
+            # quotes, 160 rows over 80 genes becomes 140 over 71.
+            # n_route_appropriate_marketed is reported beside them for anyone who
+            # does want both conditions at once.
+            "n_drugs_approved_marketed": int(r.get("n_drugs_approved_marketed") or 0),
+            "n_route_appropriate_marketed": int(r.get("n_route_appropriate_marketed") or 0),
+            "has_marketed_approved_drug": bool(r.get("n_drugs_approved_marketed") or 0),
+            "novel_to_nf_marketed": bool(
+                comp["drug_stage"] == 1.00
+                and not (r.get("n_drugs_in_nf_specific_trials") or 0)
+                and (r.get("n_drugs_approved_marketed") or 0)),
 
         })
 

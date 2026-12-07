@@ -1,0 +1,33 @@
+{
+  "generated": "2026-12-06",
+  "source": "openFDA Drugs@FDA bulk export",
+  "bulk_applications": 29503,
+  "rule": "an ORIG submission at status AP promotes the molecule to approval stage 4; names are matched exactly or through ionic salt tokens in either direction; ester and prodrug suffixes are refused in either direction",
+  "molecules_below_chembl_phase_4": 3021,
+  "candidates_examined": 36,
+  "promoted": 11,
+  "verdicts": {
+    "refused_unrecognised_suffix": 13,
+    "refused_ester_or_prodrug": 12,
+    "ionic_salt_same_moiety": 6,
+    "exact": 5
+  },
+  "promoted_names": [
+    "ATRASENTAN",
+    "ATRASENTAN HYDROCHLORIDE",
+    "AVUTOMETINIB",
+    "CICLOPIROX OLAMINE",
+    "DEFACTINIB",
+    "GEDATOLISIB",
+    "MIRDAMETINIB",
+    "MOTIXAFORTIDE",
+    "RELACORILANT",
+    "TALETRECTINIB",
+    "TIRATRICOL"
+  ],
+  "caveats": [
+    "The override only raises a stage, never lowers one.",
+    "Drugs@FDA excludes CBER-regulated biologics, so a CBER approval ChEMBL has not caught up with will not be found here either.",
+    "A promotion is a statement about regulatory approval, not about current availability; us_market_status carries that separately."
+  ]
+}

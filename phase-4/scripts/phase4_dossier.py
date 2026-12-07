@@ -59,78 +59,9 @@ SYSTEMIC_LABEL_ROUTES = {
     "BUCCAL",
     "NASAL",
     "INTRAVENOUS DRIP",
-    "INTRAVENOUS BOLUS",
     "PARENTERAL",
 }
-TOPICAL_LABEL_ROUTES = {"TOPICAL", "CUTANEOUS", "OPHTHALMIC", "OTIC", "AURICULAR (OTIC)", "DENTAL"}
-
-# Injection and instillation routes that deliver a drug to one site and do not
-# make it available to a tumour elsewhere. Kept separate from both systemic and
-# topical because ChEMBL's `parenteral` boolean means "given by injection" and
-# says nothing about where the drug ends up: collagenase clostridium
-# histolyticum is injected into a Dupuytren cord, aflibercept into the vitreous,
-# ropivacaine around a nerve. Reading any of those as a systemic route put
-# undeliverable drugs in front of deep-tumour manifestations.
-# INTRALESIONAL moved here from TOPICAL_LABEL_ROUTES: it is a real delivery
-# route for a skin lesion, but it is an injection, not a topical application.
-# INTRA-ARTERIAL is regional (hepatic arterial infusion of floxuridine), not a
-# general systemic route, so it sits here too.
-LOCAL_LABEL_ROUTES = {
-    "INTRALESIONAL",
-    "INTRAVITREAL",
-    "INTRAOCULAR",
-    "INTRACAMERAL",
-    "SUBCONJUNCTIVAL",
-    "RETROBULBAR",
-    "INTRA-ARTICULAR",
-    "INTRABURSAL",
-    "INTRASYNOVIAL",
-    "INTRATENDINOUS",
-    "INFILTRATION",
-    "PERINEURAL",
-    "EPIDURAL",
-    "INTRACAUDAL",
-    "SUBMUCOSAL",
-    "SUBGINGIVAL",
-    "INTRACAVERNOUS",
-    "INTRAVESICAL",
-    "INTRAUTERINE",
-    "VAGINAL",
-    "INTRADERMAL",
-    "PERCUTANEOUS",
-    "INTRATYMPANIC",
-    "INTRAPLEURAL",
-    "INTRACAVITARY",
-    "INTRA-ARTERIAL",
-    "IRRIGATION",
-    "SOFT TISSUE",
-}
-
-# The subset of local routes that puts a drug into skin or soft tissue, which
-# is what a cutaneous neurofibroma needs. A drug whose only local route is a
-# different compartment - ranibizumab into the vitreous, valrubicin into the
-# bladder, triamcinolone hexacetonide into a joint - is local AND undeliverable
-# here, so it is excluded rather than passed.
-LOCAL_SOFT_TISSUE_ROUTES = {
-    "INTRALESIONAL",
-    "INTRADERMAL",
-    "INFILTRATION",
-    "PERCUTANEOUS",
-    "SOFT TISSUE",
-}
-
-# Manifestations where a drug injected into the lesion itself is a plausible
-# delivery route, as opposed to one that has to travel there. Deliberately the
-# same cutaneous-accessible set as TOPICAL_ELIGIBLE, and supported by trial
-# precedent: intralesional deoxycholic acid (NCT06120036, NCT06300502) and
-# intralesional talimogene laherparepvec (NCT07102394) in NF1 cutaneous
-# neurofibroma. Plexiform neurofibroma and MPNST are not in it: the only local
-# studies in those tumours are needle ablation (NCT05199376) and intratumoural
-# immunotherapy (NCT02700230), neither of which is a drug injected for local
-# pharmacology. Non-vestibular schwannoma is an open question - NCT05521048
-# injects doxycycline into cutaneous schwannomas in NF2 - and is left out until
-# the plan rules on it, because that manifestation also covers deep tumours.
-LOCAL_INJECTION_ELIGIBLE = set(TOPICAL_ELIGIBLE)
+TOPICAL_LABEL_ROUTES = {"TOPICAL", "CUTANEOUS", "OPHTHALMIC", "OTIC", "DENTAL", "INTRALESIONAL"}
 
 TRACTABILITY_PRIORITY = [
     "Approved Drug",
@@ -163,65 +94,21 @@ def read_either(data: Path, name: str) -> pd.DataFrame:
     raise FileNotFoundError(f"neither {plain} nor {gz}")
 
 
-def split_routes(value) -> set:
-    return {r.strip().upper() for r in str(value or "").split(";") if r.strip()}
-
-
 def route_verdict(row) -> tuple:
-    """Returns (flag, reason). Never drops a drug.
-
-    ChEMBL's `parenteral` boolean is not evidence of systemic delivery - it
-    means the drug is injected, and an injection can be systemic (intravenous
-    cytarabine) or local (collagenase into a Dupuytren cord, aflibercept into
-    the vitreous). Only a specific route code, from an openFDA label or from
-    phase4-openfda-routes.csv, settles which. A parenteral drug with no
-    specific route resolved is therefore route_unknown_parenteral: an open
-    question, not a systemic option.
-    """
+    """Returns (flag, reason). Never drops a drug."""
     manifestation = row["manifestation"]
     topical_ok = manifestation in TOPICAL_ELIGIBLE
-    local_ok = manifestation in LOCAL_INJECTION_ELIGIBLE
 
     chembl_oral = bool(row.get("oral") is True)
     chembl_parenteral = bool(row.get("parenteral") is True)
     chembl_topical = bool(row.get("topical") is True)
-    label_routes = split_routes(row.get("routes")) | split_routes(row.get("resolved_routes"))
-    systemic_routes = label_routes & SYSTEMIC_LABEL_ROUTES
-    local_routes = label_routes & LOCAL_LABEL_ROUTES
-    topical_routes = label_routes & TOPICAL_LABEL_ROUTES
-
-    systemic = chembl_oral or bool(systemic_routes)
-    topical = chembl_topical or bool(topical_routes)
-    local = bool(local_routes)
-
-    if not systemic and local:
-        where = ", ".join(sorted(local_routes)).lower()
-        soft_tissue = local_routes & LOCAL_SOFT_TISSUE_ROUTES
-        if local_ok and soft_tissue:
-            return (
-                "appropriate_local_injection",
-                f"local delivery only ({where}), injectable into skin or soft tissue, which is "
-                f"acceptable for {manifestation}",
-            )
-        if local_ok:
-            return (
-                "excluded_local_injection_other_compartment",
-                f"local delivery only ({where}), a compartment that is not the lesion in "
-                f"{manifestation}",
-            )
-        return (
-            "excluded_local_injection_only",
-            f"local delivery only ({where}), excluded for {manifestation}, which needs a "
-            "systemic route",
-        )
+    label_routes = {
+        r.strip().upper() for r in str(row.get("routes") or "").split(";") if r.strip()
+    }
+    systemic = chembl_oral or chembl_parenteral or bool(label_routes & SYSTEMIC_LABEL_ROUTES)
+    topical = chembl_topical or bool(label_routes & TOPICAL_LABEL_ROUTES)
 
     if not systemic and not topical:
-        if chembl_parenteral:
-            return (
-                "route_unknown_parenteral",
-                "ChEMBL records an injected route but no specific route of administration was "
-                "resolved from openFDA, so systemic and local injection cannot be told apart",
-            )
         phase = row.get("max_phase_numeric")
         if pd.isna(phase) or phase < 1:
             # ChEMBL sets the route booleans only for compounds with clinical
@@ -282,6 +169,8 @@ def main() -> None:
     admet = pd.read_csv(data / "phase4-admet.csv.gz")
     labels = read_optional(data / "phase4-openfda-labels.csv")
     approvals = read_optional(data / "phase4-openfda-approvals.csv")
+    market = read_optional(data / "phase4-drug-market-status.csv")
+    override = read_optional(data / "phase4-approval-override.csv")
     faers = read_optional(data / "phase4-faers.csv")
     trial_drugs = read_optional(data / "phase4-trial-drugs.csv")
     selectivity = read_optional(data / "phase4-gtop-selectivity.csv")
@@ -308,20 +197,49 @@ def main() -> None:
         drugs["routes"] = pd.NA
         drugs["has_boxed_warning"] = pd.NA
         drugs["openfda_queried"] = False
-    # Specific route codes recovered from the NDC directory and Drugs@FDA for
-    # drugs whose SPL carried no openfda.route. Without this the route filter
-    # falls back on ChEMBL's parenteral boolean, which cannot distinguish an
-    # intravenous drug from one injected into a single lesion.
-    routes_extra = read_optional(data / "phase4-openfda-routes.csv")
-    if len(routes_extra):
+
+    # ---------- approval stage: FDA overrides ChEMBL where they disagree ------
+    # ChEMBL lags FDA, which is how the pipeline came to score mirdametinib -
+    # approved for NF1 in February 2025 - as Phase 2. approval_stage is the
+    # field that answers "has a regulator approved this", and it is what
+    # best_max_phase and therefore Phase 6's drug_stage are built from.
+    # max_phase_numeric is left untouched beside it, and *_chembl columns
+    # preserve the pre-override values, so the two can always be compared.
+    # The override only ever raises a stage. See phase4_approval_override.py
+    # for the matching rule and for what drug_stage is taken to mean.
+    promoted: set = set()
+    if len(override):
+        promoted = {
+            str(n).upper().strip()
+            for n in override.loc[override["promoted"] == True, "pref_name"]  # noqa: E712
+        }
+    drugs["approval_stage"] = pd.to_numeric(drugs["max_phase_numeric"], errors="coerce")
+    is_promoted = drugs["drug_key"].isin(promoted)
+    drugs.loc[is_promoted, "approval_stage"] = 4.0
+    drugs["approval_stage_source"] = is_promoted.map({True: "fda_override", False: "chembl"})
+
+    # ---------- is an "approved" drug actually on the US market? ----------
+    # ChEMBL max_phase 4 means approved somewhere, ever. phase4_market_status.py
+    # resolves what that means today; see its docstring for why the verdict is
+    # three-state rather than a boolean. Drugs outside its scope (max_phase
+    # below 4) get "not_assessed", never a blank that reads as "not marketed".
+    if len(market):
         drugs = drugs.merge(
-            routes_extra[["drug_key", "resolved_routes", "resolution_source"]],
+            # label_indications is deliberately not carried here: it is up to
+            # 1,200 characters per drug and would be duplicated across every
+            # drug row. It lives once, in phase4-drug-market-status.csv.
+            market[["drug_key", "us_market_status", "approved_no_label_flag",
+                    "fda_marketing_statuses", "fda_brands"]],
             on="drug_key",
             how="left",
         )
+        drugs["us_market_status"] = drugs["us_market_status"].fillna("not_assessed")
+        drugs["approved_no_label_flag"] = drugs["approved_no_label_flag"].fillna(False)
     else:
-        drugs["resolved_routes"] = pd.NA
-        drugs["resolution_source"] = "not assessed: phase4-openfda-routes.csv absent"
+        drugs["us_market_status"] = "not_assessed"
+        drugs["approved_no_label_flag"] = False
+        drugs["fda_marketing_statuses"] = pd.NA
+        drugs["fda_brands"] = pd.NA
     if len(faers) and "drug_key" in faers.columns:
         drugs = drugs.merge(faers, on="drug_key", how="left")
     for col in ("total_reports", "serious_reports"):
@@ -407,12 +325,12 @@ def main() -> None:
         "chembl_id",
         "evidence_sources",
         "max_phase_numeric",
+        "approval_stage",
+        "approval_stage_source",
         "oral",
         "parenteral",
         "topical",
         "routes",
-        "resolved_routes",
-        "resolution_source",
         "cns_penetration_flag",
         "bbb_required",
         "route_flag",
@@ -429,6 +347,10 @@ def main() -> None:
         "nf_specific_trial_ids",
         "marketing_statuses",
         "first_approval_date",
+        "us_market_status",
+        "approved_no_label_flag",
+        "fda_marketing_statuses",
+        "fda_brands",
         "chembl_action_types",
         "chembl_mechanisms",
         "dgidb_sources",
@@ -466,32 +388,52 @@ def main() -> None:
 
     # ---------- per target x manifestation summary ----------
     def agg_pairs(frame: pd.DataFrame) -> pd.DataFrame:
+        # n_drugs_approved counts ChEMBL max_phase 4 and is left exactly as it
+        # was, so every published figure still reconciles. The *_marketed
+        # columns beside it are the ones to quote when a claim says a target
+        # has an approved drug a US investigator could actually obtain: of the
+        # 962 distinct drug names reaching Phase 5 at max_phase 4, 253 are not
+        # currently marketed in the US (259 of the 984 the resolver scopes).
+        marketed = frame["us_market_status"].isin({"us_marketed", "us_marketed_parent_form"})
+        # approval_stage, not max_phase_numeric: FDA overrides ChEMBL where they
+        # disagree, so a drug FDA approved but ChEMBL has not caught up with
+        # counts as approved here. The _chembl companions below keep the
+        # pre-override values for comparison.
+        approved = pd.to_numeric(frame["approval_stage"], errors="coerce") == 4
+        route_ok = frame["route_appropriate"].astype(str).str.lower() == "true"
+        frame = frame.assign(
+            _approved_marketed=approved & marketed,
+            _approved_route_marketed=approved & marketed & route_ok,
+            _approved_unmarketed_name=frame["drug_name"].where(approved & ~marketed),
+        )
         return frame.groupby(["gene_symbol", "disease", "manifestation"], as_index=False).agg(
             n_drugs=("drug_name", "nunique"),
-            n_drugs_approved=("max_phase_numeric", lambda s: int((s == 4).sum())),
-            best_max_phase=("max_phase_numeric", "max"),
+            n_drugs_approved=("approval_stage", lambda s: int((s == 4).sum())),
+            n_drugs_approved_chembl=("max_phase_numeric", lambda s: int((s == 4).sum())),
+            n_drugs_approved_marketed=("_approved_marketed", "sum"),
+            n_route_appropriate_marketed=("_approved_route_marketed", "sum"),
+            n_drugs_approved_not_marketed=(
+                "_approved_unmarketed_name", lambda s: int(s.notna().sum())
+            ),
+            approved_not_marketed_drugs=(
+                "_approved_unmarketed_name",
+                lambda s: "; ".join(sorted({str(x) for x in s if pd.notna(x)})[:8]),
+            ),
+            n_drugs_approved_no_label=(
+                "approved_no_label_flag", lambda s: int((s == True).sum())  # noqa: E712
+            ),
+            # best_max_phase is Phase 6's drug_stage input, so it reads
+            # approval_stage; best_max_phase_chembl preserves what ChEMBL alone
+            # said, which is what every figure published before 2026-12-06 used.
+            best_max_phase=("approval_stage", "max"),
+            best_max_phase_chembl=("max_phase_numeric", "max"),
             n_route_appropriate_drugs=("route_appropriate", "sum"),
             n_excluded_topical_only=("route_flag", lambda s: int((s == "excluded_topical_only").sum())),
-            n_excluded_local_injection_only=(
-                "route_flag",
-                lambda s: int(
-                    s.isin(
-                        {
-                            "excluded_local_injection_only",
-                            "excluded_local_injection_other_compartment",
-                        }
-                    ).sum()
-                ),
-            ),
             n_excluded_not_bbb=(
                 "route_flag",
                 lambda s: int(s.isin({"excluded_not_bbb_penetrant", "excluded_biologic_cns"}).sum()),
             ),
             n_route_unknown=("route_flag", lambda s: int((s == "route_unknown").sum())),
-            n_route_unknown_parenteral=(
-                "route_flag",
-                lambda s: int((s == "route_unknown_parenteral").sum()),
-            ),
             n_drugs_in_manifestation_trials=("n_manifestation_trials", lambda s: int(s.notna().sum())),
             n_drugs_in_nf_specific_trials=("n_nf_specific_trials", lambda s: int(s.notna().sum())),
             n_drugs_black_box=("has_boxed_warning", lambda s: int((s == True).sum())),  # noqa: E712
@@ -519,12 +461,15 @@ def main() -> None:
     count_cols = [
         "n_drugs",
         "n_drugs_approved",
+        "n_drugs_approved_chembl",
+        "n_drugs_approved_marketed",
+        "n_route_appropriate_marketed",
+        "n_drugs_approved_not_marketed",
+        "n_drugs_approved_no_label",
         "n_route_appropriate_drugs",
         "n_excluded_topical_only",
-        "n_excluded_local_injection_only",
         "n_excluded_not_bbb",
         "n_route_unknown",
-        "n_route_unknown_parenteral",
         "n_drugs_in_manifestation_trials",
         "n_drugs_in_nf_specific_trials",
         "n_drugs_black_box",

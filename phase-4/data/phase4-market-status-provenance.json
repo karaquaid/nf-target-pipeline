@@ -1,0 +1,23 @@
+{
+  "generated": "2026-12-06",
+  "sources": {
+    "drugsfda": "api.fda.gov/drug/drugsfda.json, products.active_ingredients.name",
+    "label": "api.fda.gov/drug/label.json, openfda.substance_name"
+  },
+  "scope_rule": "ChEMBL max_phase >= 4.0",
+  "n_drugs": 995,
+  "verdicts": {
+    "us_marketed": 709,
+    "us_record_not_marketed": 137,
+    "no_us_record": 122,
+    "us_marketed_parent_form": 27
+  },
+  "n_approved_no_label_flag": 317,
+  "requests_failed": 0,
+  "failures": [],
+  "caveats": [
+    "US marketing only; a not-marketed drug may be in active use elsewhere.",
+    "Drugs@FDA excludes CBER-regulated biologics; those are caught via SPL labels where a label exists, and read as no_us_record where none does.",
+    "label_indications is the first matching SPL label per drug, not every labeled indication, and is reference text rather than a scored field."
+  ]
+}
