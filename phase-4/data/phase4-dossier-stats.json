@@ -8,18 +8,14 @@
   "targets_with_tractability_bucket": 1757,
   "undrugged_but_tractable_targets": 932,
   "route_flag_counts": {
-    "route_unknown": 33194,
-    "appropriate_systemic": 3708,
-    "cns_penetration_unknown": 972,
-    "excluded_not_bbb_penetrant": 377,
-    "excluded_topical_only": 289,
-    "appropriate_systemic_cns": 282,
-    "route_unknown_parenteral": 130,
-    "excluded_local_injection_only": 101,
-    "appropriate_topical": 38,
-    "excluded_biologic_cns": 37,
-    "excluded_local_injection_other_compartment": 9,
-    "appropriate_local_injection": 1
+    "route_unknown": 33349,
+    "appropriate_systemic": 3782,
+    "cns_penetration_unknown": 943,
+    "excluded_not_bbb_penetrant": 394,
+    "appropriate_systemic_cns": 315,
+    "excluded_topical_only": 271,
+    "excluded_biologic_cns": 50,
+    "appropriate_topical": 34
   },
   "drug_rows_flagged": 39138
 }
