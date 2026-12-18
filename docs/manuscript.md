@@ -2,8 +2,8 @@
 
 **Status:** working draft. Framing is settled: a resource paper whose method is also a
 resource, so the protocol is written to be reused rather than as internal detail.
-Phases 1a through 7 are now complete; Methods and Results sections are written as prose
-through Phase 7. Phase 8 (agent workflow) remains an outline.
+Phases 1a through 8 are now complete; Methods and Results sections are written as prose
+through Phase 8. Phase 9 (end-to-end evaluation) has not started.
 Do not circulate.
 
 **How to read the markers.**
@@ -15,7 +15,7 @@ Do not circulate.
 - `[CHECK]` marks a claim I drafted that I think is right but have not verified against a
   primary source, or that rests on a judgement you may want to make differently.
 
-**Numbers.** Every count in the Phase 1a through 7 sections comes from the committed tables as
+**Numbers.** Every count in the Phase 1a through 8 sections comes from the committed tables as
 of this draft. Before submission, re-read the numbers off the per-phase markdown write-ups
 rather than editing them here by hand.
 
@@ -30,8 +30,8 @@ rather than editing them here by hand.
 | 5 cross-disease validation | complete | Methods 2.9, Results 3.7 |
 | 6 evidence scoring | complete | Methods 2.10, Results 3.8 |
 | 7 convergence with literature | complete | Methods 2.11, Results 3.9 |
-| 8 agent workflow | outline | Methods 2.12 outline |
-| 9 evaluation | outline | Results 3.10 outline |
+| 8 agent workflow and validation | complete | Methods 2.12, Results 3.10 |
+| 9 end-to-end evaluation | not started | not drafted |
 
 ---
 
@@ -74,12 +74,17 @@ as the methods behind our tables.
 > What we did (3 sentences): dataset inventory across 160 datasets, literature target map with
 > full-text verification for 155 of 234 papers, expression-derived candidates from 21 datasets,
 > drug annotation, mechanistic validation against two knowledge graphs, evidence-strength
-> scoring, convergence analysis.
+> scoring, convergence analysis, and recovery testing against targets with NF clinical
+> precedent.
 > Numbers (2 sentences): 1,927 expression-derived candidates and 303 literature-derived rows
-> scored; 155 expression-only targets carry an approved drug never tested in an NF trial.
+> scored; 166 expression-only targets carry an approved drug never tested in an NF trial.
 > What it means (2 sentences): the two evidence streams are largely disjoint by construction
 > and produce complementary rather than redundant candidates, and five manifestations cannot be
 > prioritized on current public data regardless of method.
+>
+> Numbers to re-read off the tables at submission rather than copying from here: the
+> repurposing count (166 expression-only, 227 across all candidates) and the recall figure
+> (41 of 71 manifestation-level combinations) both moved during Phases 4 to 8.
 
 **Keywords:** `[FILL IN]` Suggested, trim to the journal's limit: neurofibromatosis type 1;
 NF2-related schwannomatosis; schwannomatosis; drug target prioritization; evidence grading;
@@ -91,9 +96,11 @@ Neurofibromatosis type 1 (NF1), NF2-related schwannomatosis (NF2-SWN) and schwan
 (SWN) are germline tumor-predisposition syndromes whose manifestations span peripheral nerve
 sheath tumors, central nervous system tumors, skeletal and cardiovascular features, pain,
 and cognitive and behavioral phenotypes. The genetic causes have been known for three
-decades, and one targeted therapy, the MEK1/2 inhibitor selumetinib, is approved for
-inoperable plexiform neurofibroma. Beyond that single node, therapeutic options remain
-limited, and most manifestations have no targeted agent at all.
+decades, and two targeted therapies are approved, both MEK1/2 inhibitors and both for
+NF1-associated plexiform neurofibroma: selumetinib (Koselugo, approved 2020) and
+mirdametinib (Gomekli, approved February 2025). Both act at the same node of the same
+pathway in the same manifestation, so therapeutic options remain limited, and most
+manifestations have no targeted agent at all.
 
 Target discovery in this setting is limited less by the absence of candidate biology than by
 the state of the evidence about it. Three problems recur.
@@ -478,6 +485,61 @@ Literature-only matches were weighted by the evidence tier of the matching Phase
 convergence with an abstract-only row is reported differently from convergence with a
 full-text-supported row.
 
+### 2.12 The pipeline as an agent-operable workflow (Phase 8)
+
+Phases 3 through 7 were wrapped as a workflow that an agent can operate step by step with a
+human at each decision point, rather than as an autonomous end-to-end program. The wrap has
+three parts: a hand-maintained manifest of 48 steps recording what each step reads, writes,
+calls and is constrained by; a driver script exposing `list`, `check`, `rulings` and `run`;
+and an agent skill that runs the steps in order with the project's standing rulings encoded.
+The manifest is a contract rather than a scrape: inputs and outputs were derived by reading
+each script and cross-checked against the paths it opens, so a change that moves a path is a
+change to the manifest.
+
+Steps are classified by what they need. Twenty-three are reproducible from the repository
+alone, 16 require an external service and sometimes a credential, four require a model
+reader, and five are blocked because an input is not committed and cannot be regenerated
+here. The five blocked steps are the Phase 3 steps that depend on the per-dataset ranked
+lists Phase 2 wrote under an uncommitted build directory; their outputs are committed, so
+every downstream step runs.
+
+The driver enforces failure surfacing mechanically, because the failure mode this phase
+exists to prevent is a degraded run that looks like a complete one. A step whose declared
+inputs are absent does not run, and the message names the missing file and the step that
+writes it. A step that exits zero without producing its declared outputs is reported as a
+failure, and an output that exists but is empty counts as not produced. Missing credentials
+are reported as unset rather than worked around. Both behaviours were verified, in one
+direction by re-running a step that regenerated its committed tables byte-identically and in
+the other by contriving a step that exits zero while writing nothing.
+
+Regenerating each step was itself a check on the committed record, and it found four defects
+that reading the code had not. Two scripts read a gzipped table as plain text and so could
+not reproduce their own output; one write-up was stale against its own data, carrying three
+route-appropriate drug counts that predated a manifestation-rule change; two analyses read
+the rank-capped candidate list where a standing ruling requires the full expression table;
+and one literature-retrieval stage silently dropped papers whose full text failed to
+retrieve, making an unretrievable paper indistinguishable from one with no full text. All
+four are corrected in the code. No committed deliverable was re-run on the strength of them,
+so every table in the repository stands as produced, and the two analyses that now read the
+full table are implemented but not discharged in the data, because the enrichment table they
+depend on was computed on the capped foreground and cannot be regenerated here.
+
+Phase 8 also supplies the evaluation set used in Results 3.10. The set was made objective
+rather than hand-picked: a gene enters it when a drug with a directional interaction against
+it, meaning inhibitor, antagonist, agonist, blocker or modulator in either DGIdb interaction
+types or ChEMBL mechanism action types, was an intervention in a trial flagged NF-specific
+in the Phase 4 trial table. Three corrections were forced while building it. The
+drug-to-target join had been computed against the ChEMBL drug table rather than the
+interaction table that actually maps a drug to a target, which recovers 68 interventions
+rather than 40; both joins are now carried side by side so the two populations cannot be
+conflated. The NF-specific flag was audited against the registry for every trial that
+qualified by provenance alone rather than by statement, resolving 17 of 21 as genuinely
+NF-naming, excluding two that name NF nowhere, and flagging two MPNST trials that never
+state germline status. And five interventions were excluded on reading their actual trial
+rather than their drug class, each recorded with the trial that decides it. The resulting
+set is 45 genes, 42 drugs, 77 trials and 102 gene-disease-manifestation combinations, of
+which 71 name a manifestation.
+
 ## 3. Results
 
 ### 3.1 The public expression data landscape is uneven and partly mouse
@@ -616,26 +678,29 @@ combination), 34,392 rows have at least one drug interaction from any source; th
 2,060 either found no drug (2,014 rows) or could not be queried due to unresolvable gene
 symbols (46 rows).
 
-Of the gene-stratum combinations with drug interactions, 189 carry an approved drug
-(ChEMBL max phase 4); 848 have a drug interaction at any clinical stage; 932 are undrugged
-but have an Open Targets tractability assignment; and 150 have neither drug interaction nor
-tractability evidence, leaving them dependent on Phase 1b literature flags for any
-biological prioritization. After applying the route-of-administration filter, 679 unique
+Of the 1,930 candidate genes, 848 have a drug interaction at any clinical stage; 932 are
+undrugged but have an Open Targets tractability assignment; and 150 have neither drug
+interaction nor tractability evidence, leaving them dependent on Phase 1b literature flags
+for any biological prioritization. Two hundred and two genes carry an approved drug. That
+count is three-state rather than binary: 189 reach approval on ChEMBL max phase alone, a
+further 13 are approved by FDA record while ChEMBL still lags, and 191 of the 202 have a
+currently marketed US product. After applying the route-of-administration filter, 682 unique
 approved drugs remain route-appropriate across the nine strata, targeting 269 distinct
 gene-stratum combinations.
 
 The 79 unique drugs with any NF-specific trial history define the already-explored space.
-The 155 gene-stratum combinations carrying an approved drug with no NF trial history are the
+The 227 gene-stratum combinations carrying an approved drug with no NF trial history are the
 pipeline's primary repurposing signal: they represent cases where human safety data exists and
-the target has not been systematically tested in NF. These are not random approved drugs but
+the target has not been systematically tested in NF. For 207 of the 227 the drug is currently
+marketed in the US, which is the subset where repurposing is a procurement question rather
+than a manufacturing one. These are not random approved drugs but
 approved drugs ranking in the top of their stratum by composite evidence score, so they carry
 expression, literature and mechanistic support alongside the drug-stage evidence.
 
-Two approved NF-specific agents appear in the dossier as validation: selumetinib (Koselugo,
-approved 2020 for NF1 plexiform neurofibroma, adult expansion approved 2025) against MAP2K1
-and MAP2K2, and mirdametinib (Gomekli, approved 2025) against MAP2K1. Both rank in the top
-of their strata, confirming that the pipeline recovers established NF targets at high
-confidence.
+Both approved NF agents appear in the dossier as validation: selumetinib (Koselugo, approved
+2020 for NF1 plexiform neurofibroma, adult expansion approved 2025) against MAP2K1 and
+MAP2K2, and mirdametinib (Gomekli, approved February 2025) against MAP2K1. Both rank in the
+top of their strata; Results 3.10 reports the systematic form of this check.
 
 > Table 5. Drug availability summary per stratum. Source: `phase-5-mechanistic-validation/
 > data/phase5-drugs-by-stratum.csv`.
@@ -660,23 +725,37 @@ cross-disease borrow in the output and is not scored as direct mechanistic suppo
 
 ### 3.8 Scored candidate list
 
-After applying the five-component weighted sum and the safety and route multipliers, the
-3,752 candidate gene-stratum rows produce scores spanning a range from just above zero (genes
-present only as Tier C expression candidates with no literature, mechanism, tractability or
-drug-stage support) to 0.90 (the top-ranked candidate, RRM2 in NF1 MPNST, which has Tier A
-expression evidence, full-text-supported literature, Monarch mechanistic support, an approved
-drug, and no route or safety constraint). Score quartiles are Q1=0.536, median=0.585,
-Q3=0.635. Forty-five candidates were safety-downweighted (black-box warning on the only
-available drug, with no alternative); one was route-downweighted.
+Two numbers are reported per candidate and should not be confused. The composite is the
+five-component weighted sum before the multipliers; the score is the composite after the
+safety and route multipliers, and it is what the within-stratum ranking uses. Across the
+3,752 candidate gene-stratum rows the score runs from 0.143 to 0.780, with quartiles
+Q1=0.515, median=0.582, Q3=0.635. The gap between the two numbers is not cosmetic: the
+highest composite in the table is RRM2 in NF1 MPNST at 0.900, which carries a black-box
+warning on its only available drug and so scores 0.765 after a 0.85 safety multiplier,
+leaving it below several candidates it leads on composite. Four hundred and ninety-eight
+candidates were safety-downweighted on that rule; 11 were route-downweighted.
 
-The top-ranked gene-stratum pair per stratum is: RRM2 (NF1 MPNST, 0.90), PROS1 (NF1
-Plexiform neurofibroma, 0.87), BRAF/RAF1 (NF1 OPG, 0.83), VEGFA (NF1 Cutaneous
-neurofibroma, 0.75), PTPN11 (NF1 Bone defects, 0.74), EZH2 (NF1 ANNUBP, 0.72), EGFR
-(NF2-SWN Vestibular schwannoma, 0.78), HDAC2 (NF2-SWN Non-vestibular schwannoma, 0.75), and
-CA6 (NF2-SWN Pain, 0.62). Weight sensitivity was assessed against ten alternative weight
-vectors; all produced Spearman rank correlations of at least 0.963 against the default,
-confirming that the ranking is not sensitive to the specific weight choices within the range
-of reasonable alternatives.
+Ranked on the final score, the leading gene-stratum pair per stratum is EZH2 (NF1 MPNST,
+0.780), MAP2K2 (NF1 Optic pathway glioma, 0.776), CSF1 (NF2-SWN Vestibular schwannoma,
+0.752), PTPN11 (NF1 Bone defects, 0.740), EZH2 and ODC1 tied (NF1 ANNUBP, 0.720), and CA6
+with PIK3C2G tied (NF2-SWN Pain, 0.620). Three strata have wider ties at the top, which the
+coarse granularity of the component scores makes unsurprising: five genes tie at 0.770 in
+NF1 Plexiform neurofibroma (ITGA6, COL11A1, COL4A5, PDK1, E2F7), four at 0.710 in NF1
+Cutaneous neurofibroma (F2R, PGF, RPL30, RPS3), and six HDAC isoforms tie at 0.750 in
+NF2-SWN Non-vestibular schwannoma. A tie at the head of a stratum is a statement that the
+evidence does not separate those candidates, and it should be read as such rather than
+broken by the sort order.
+
+Weight sensitivity was assessed against four alternative weight vectors spanning the
+plausible range: expression raised to 0.40 against literature, literature raised to 0.30
+against expression, drug stage raised to 0.25 against tractability, and equal weights of
+0.20. All four produced Spearman rank correlations against the default of at least 0.953,
+and between none and two of the nine stratum leaders changed under any of them. The
+insensitivity is informative rather than reassuring: component coverage is so uneven that it
+dominates weighting. Expression is scored for 3,425 of the 3,752 rows and tractability for
+3,508, while literature is scored for 354, about a tenth of the tractability figure, so
+reweighting a component that speaks for a tenth of the candidates cannot move the ranking
+much whatever weight it is given.
 
 > Figure 4. Scored candidate list by stratum, colored by evidence components. Source:
 > `phase-6-evidence-scoring/data/phase6-candidate-scores.csv`. [TO BE GENERATED for submission]
@@ -701,21 +780,80 @@ to cover complementary rather than redundant portions of the target space.
 
 The 3,398 expression-only candidates constitute the genuinely novel material: genes that are
 differentially expressed in NF tumors and have not been named as targets in the accessible
-literature. Of these, 155 carry an approved drug that has never been tested in an NF-specific
-trial, representing the pipeline's primary repurposing signal. These 155 candidates are
-distributed across all nine strata and are led, in NF1 MPNST and NF1 Plexiform
-neurofibroma, by Tier A candidates including ADH1B, TOP2A, MAOB, SCN7A and PTGDS.
+literature. Of these, 166 carry an approved drug that has never been tested in an NF-specific
+trial, and for 146 of the 166 that drug is currently marketed in the US. This is the subset
+of the 227 repurposing candidates in Results 3.6 that the literature had not already named,
+and it is the pipeline's distinctive contribution rather than its largest number. The 166 are
+distributed across all nine strata, concentrated in NF1 MPNST (41) and NF1 Plexiform
+neurofibroma (39) and reaching every other stratum, with the smallest showing being three in
+NF1 ANNUBP.
+
+The highest-scoring of them are collagen and ribosomal genes shared between the two nerve
+sheath strata, COL11A1 and COL4A5 at 0.770 and RPL30, RPS3, COL28A1 and INHBA at 0.710. That
+profile is a caution as much as a finding, because it is the signature of stromal and
+housekeeping biology rather than of a Schwann-cell-intrinsic driver. COL11A1 shows the
+problem directly: its two MPNST lesion-burden contrasts point in opposite directions, up
+3.62 against normal nerve in one dataset and down 3.80 in cell lines against normal Schwann
+cells in the other, which is what would be expected if the gene is stromal. Its scored MPNST
+row is built only from progression contrasts, so that tension does not surface on the row
+itself and has to be carried alongside it.
 
 > Figure 5. Convergence between evidence streams: Venn diagram per stratum and evidence-tier
 > breakdown of the intersection. Source: `phase-7/data/phase7-list-comparison.csv`.
 > [TO BE GENERATED for submission]
 
-### 3.10 Evaluation against known NF targets
+### 3.10 Recovery of targets with NF clinical precedent
 
-> `[OUTLINE]` Phase 9. Recovery of established targets as a positive control, and what the
-> pipeline ranks above or below them. At minimum, check that selumetinib's targets (MAP2K1,
-> MAP2K2) rank in the top of their strata and that the five excluded germline drivers
-> (NF1, NF2, SMARCB1, LZTR1, SPRED1) are absent from the final candidate list.
+The pipeline was tested against the 102 gene-disease-manifestation combinations assembled in
+Methods 2.12, of which 71 name a manifestation and 31 come from disease-level trials that
+name none. Manifestation-level recall is 41 of 71, 57.8%, and 33 of the 45 genes are scored
+in at least one stratum. The 31 disease-level combinations, which name no manifestation and
+are therefore checked against any stratum of that disease, involve 23 distinct genes, of
+which 18 are scored somewhere in that disease.
+
+The hard case passes. Selumetinib is the approved NF1 agent, and both its targets are
+recovered in every manifestation stratum its trials speak to. MAP2K2 ranks first in NF1
+optic pathway glioma at 0.776 and second in NF2-SWN vestibular schwannoma at 0.728; MAP2K1
+ranks fourth in optic pathway glioma. The remaining seven of the ten MEK combinations rank
+between ninth and 390th, so recovery is not uniformly high, but no stratum its trials speak
+to misses it.
+BRAF and RAF1 also reach rank two in NF1 optic pathway glioma, and EGFR rank five and the
+HDAC isoforms rank six in NF2-SWN vestibular schwannoma.
+
+Every one of the 30 misses has a traceable cause and none is a scoring failure. Thirteen are
+genes the expression evidence ranked below the Phase 3 top-200 cap: they are present in the
+full expression table for their stratum and absent from the capped candidate list, so the
+drug layer never annotated them and the scorer never saw them. Seven of those 13 are
+sunitinib's targets in MPNST. The remaining 17 were not called differentially expressed in
+that stratum at all, among them MTOR in plexiform and cutaneous neurofibroma, CDK4 and CDK6
+in ANNUBP, and ABL1 in plexiform neurofibroma. No combination reached the drug dossier and
+then failed to be scored: wherever the pipeline saw a clinically precedented target, it
+scored it. The cap is therefore the single largest mechanism by which a target with clinical
+precedent fails to reach the scored list, which is the cost of a presentation device
+measured on named drugs rather than on a gene count.
+
+Two limits on how far this result travels. It tests recall of the already-known, and parts
+of the pipeline were built from the same trial evidence, so it is a sanity check rather than
+an independent validation: a pipeline that cannot recover selumetinib's target is
+demonstrably broken, but passing does not establish the converse. And the 17 genes reported
+as not differentially expressed cannot be separated here from genes never measured, because
+the measured universe is written to an uncommitted build file; they are reported as not
+called, never as not expressed or not relevant.
+
+The complementary negative control, that the five germline drivers excluded by scope (*NF1*,
+*NF2*, *SMARCB1*, *LZTR1*, *SPRED1*) should not appear among the scored candidates, holds on
+the expression route and leaks once elsewhere. None of the five survives into the Phase 3
+expression candidate deliverable, where the exclusion is implemented. *SPRED1* nonetheless
+reaches the scored list once, in NF1 plexiform neurofibroma at rank 514 of 808 and a score of
+0.590, having entered through the literature route: its row carries literature and mechanism
+components and no expression, tractability or drug-stage component at all. The exclusion is
+therefore applied where Phase 3 builds its candidate list but not at the point where
+literature-only candidates join, and a reader filtering the scored table for drivers will
+find this row. It is one row and it ranks low, so it does not disturb any result reported
+here, but the gap belongs in the code rather than in a caveat.
+
+> Table 8. The validation set and its outcomes per gene, disease and manifestation. Source:
+> `phase-8/data/phase8-validation-results.csv` and `phase-8/data/phase8-validation-set.csv`.
 
 ## 4. Discussion
 
@@ -881,6 +1019,25 @@ manifestation.
 Dataset classification in Phase 1a is model-assigned from GEO records alone, so a series
 whose record omits germline status is scored out of scope even if the samples are NF-derived.
 
+The top-200-per-stratum-per-direction cap on the expression candidate list has a measurable
+cost, and the recovery test in Results 3.10 is where it becomes visible: 13 of the 30 missed
+combinations are genes present in the full expression table and excluded from the capped
+list, among them seven of sunitinib's targets in MPNST. The cap was introduced as a
+presentation device so that one deeply sequenced dataset could not dominate the coverage
+chart, and it is applied as a flag plus a filtered file rather than as a deletion, so
+raising it changes one argument. But everything downstream consumes the filtered file, so a
+presentation choice is acting as a scope decision. Candidates below the cap are not ranked
+low by the scorer; they are never scored.
+
+Reproducibility from the repository alone is partial in one specific place. Phase 2 wrote
+one ranked list per dataset to a build directory that is not committed, so five Phase 3
+steps cannot be rebuilt here, and the KEGG enrichment table that two downstream analyses
+depend on cannot be regenerated either. Their outputs are committed and every downstream
+step runs, so the published numbers are reproducible as read; what cannot be reproduced is
+the path that produced them. The same gap means that a gene reported as not differentially
+expressed in a stratum cannot be separated from a gene never measured there, because the
+measured universe is written only to that uncommitted directory.
+
 > `[FILL IN]` Any additional statistical or database-coverage limitations identified during
 > the peer review process.
 
@@ -897,17 +1054,26 @@ from, and a reader can check it. The tables below are frozen: later literature u
 merged under `literature-watch/`, which this paper does not cite, so the cited directories do
 not move.
 
+Hashes below were read on 2026-12-17 and are the current head of each cited directory.
+
 | What the paper cites | Commit | Last changed |
 |---|---|---|
-| Dataset inventory, `phase-1a/` | `[FILL IN: git log -1 --format=%H -- phase-1a/]` | 2026-10-19 |
-| Literature target map, `phase-1b/` | `[FILL IN: git log -1 --format=%H -- phase-1b/]` | 2026-10-21 |
-| Expression data and DE, `phase-2/` | `[FILL IN: git log -1 --format=%H -- phase-2/]` | `[FILL IN]` |
-| Expression candidates, `phase-3/`, `phase-3b/` | `[FILL IN: git log -1 --format=%H -- phase-3/]` | `[FILL IN]` |
-| Drug layer, `phase-4/` | `[FILL IN: git log -1 --format=%H -- phase-4/]` | `[FILL IN]` |
-| Mechanistic validation, `phase-5-mechanistic-validation/` | `[FILL IN: git log -1 --format=%H -- phase-5-mechanistic-validation/]` | `[FILL IN]` |
-| Evidence scores, `phase-6-evidence-scoring/` | `[FILL IN: git log -1 --format=%H -- phase-6-evidence-scoring/]` | `[FILL IN]` |
-| Convergence analysis, `phase-7/` | `[FILL IN: git log -1 --format=%H -- phase-7/]` | 2026-11-17 |
-| Analysis scripts, all phases | `[FILL IN]` | `[FILL IN]` |
+| Dataset inventory, `phase-1a/` | `778b118bce55cb6a11dd2916fc7143f2eed79744` | 2026-10-19 |
+| Literature target map, `phase-1b/` | `2a13863b060be662416a3bc1a43e2ba33e74f5ec` | 2026-12-01 |
+| Expression data and DE, `phase-2/` | `26847fe76e2df21f1ebfd893e275f88bc92276a7` | 2026-10-30 |
+| Expression candidates, `phase-3/` | `344df41a6896b0e22e26e87ba48ed80af0666fac` | 2026-11-23 |
+| Coverage review, `phase-3b/` | `c6417de21e92cd6cae2284e24abb17d58b0301af` | 2026-12-04 |
+| Drug layer, `phase-4/` | `d5c6a8f6e0a85b78fd3d5f7a6f948d93cffab8a6` | 2026-12-07 |
+| Mechanistic validation, `phase-5-mechanistic-validation/` | `d5c6a8f6e0a85b78fd3d5f7a6f948d93cffab8a6` | 2026-12-07 |
+| Evidence scores, `phase-6-evidence-scoring/` | `d5c6a8f6e0a85b78fd3d5f7a6f948d93cffab8a6` | 2026-12-07 |
+| Convergence analysis, `phase-7/` | `344df41a6896b0e22e26e87ba48ed80af0666fac` | 2026-11-23 |
+| Workflow and validation, `phase-8/` | `344df41a6896b0e22e26e87ba48ed80af0666fac` | 2026-11-23 |
+| Shared clients, `lib/` | `49cb723771a4f1a9a53d7d046376db5649b124fc` | 2026-11-19 |
+
+> `[CHECK]` `phase-1b/` is meant to be frozen as the static input list this paper cites, but
+> its head is 2026-12-01 rather than the 2026-10-21 snapshot date this table previously
+> carried. Confirm that the intervening commit changed no number the paper quotes before
+> relying on the frozen claim in the text above.
 
 > `[CHECK]` Refresh all hashes immediately before submission, and again at proof stage if
 > anything under the cited directories changed in between. Verify each with
@@ -978,6 +1144,10 @@ Competing interests: `[FILL IN]`
 | Table 5, drug availability per stratum | exists | `phase-5-mechanistic-validation/data/phase5-drugs-by-stratum.csv` |
 | Table 6, top-ranked candidates per stratum | exists | `phase-6-evidence-scoring/data/phase6-candidate-scores.csv` |
 | Table 7, reference list with access and provenance | exists | `phase-1b/data/phase1b-references.csv` |
+| Table 8, clinical-precedent validation set and outcomes | exists | `phase-8/data/phase8-validation-results.csv` |
+| Supplementary, pipeline step manifest | exists | `phase-8/data/phase8-pipeline-steps.csv` |
+| Supplementary, validation exclusions with deciding trial | exists | `phase-8/data/phase8-validation-exclusions.csv` |
+| Supplementary, NF-specific trial provenance check | exists | `phase-4/data/phase4-nf-provenance-check.csv` |
 | Supplementary, audit table with excluded rows | exists | `phase-1b/data/phase1b-literature-targets.csv` |
 | Supplementary, full scored candidate list | exists | `phase-6-evidence-scoring/data/phase6-candidate-scores.csv` |
 | Supplementary, drug-match table | exists | `phase-5-mechanistic-validation/data/phase5-drug-matches.csv.gz` |
